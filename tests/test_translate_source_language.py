@@ -56,8 +56,9 @@ def test_merged_config_always_exposes_source_key():
     assert "source" in cfg
 
 
-def test_default_settings_includes_source():
-    assert DEFAULT_SETTINGS.get("source") == "japanese"
+def test_settings_file_has_no_source_key():
+    """--source always carries a value and wins, so a 'source' in the settings file would do nothing."""
+    assert "source" not in DEFAULT_SETTINGS
 
 
 def test_source_not_overridden_by_settings_file():
