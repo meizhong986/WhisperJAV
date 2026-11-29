@@ -35,6 +35,11 @@ class VadGroupedFramer:
     max_group_duration_s and chunk_threshold_s.
     """
 
+    # Set to True only by the GGUF chain with --save-metadata: frame() then keeps the speech segmenter's last
+    # SegmentationResult in last_result for the metadata file. Off (the default), frame() stores nothing.
+    keep_last_result = False
+    last_result = None
+
     def __init__(
         self,
         segmenter_backend: str = "whisperseg",  # v1.8.13: was "ten"
@@ -100,7 +105,11 @@ class VadGroupedFramer:
         duration = len(audio) / sample_rate if sample_rate > 0 else 0.0
 
         # Run speech segmentation
+        if self.keep_last_result:
+            self.last_result = None  # a failed segment() must not leave the previous scene's result
         seg_result = self._segmenter.segment(audio, sample_rate=sample_rate)
+        if self.keep_last_result:
+            self.last_result = seg_result
 
         frames = []
         speech_regions_per_frame: list[list[tuple[float, float]]] = []
