@@ -63,7 +63,7 @@ import sys
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Optional, Union
+from typing import Any, Dict, Optional, Union
 
 from whisperjav.utils.logger import logger
 from whisperjav.utils.output_coverage import (
@@ -408,9 +408,13 @@ def write_manifest(
     started_at: Optional[_dt.datetime] = None,
     version: str = "",
     note: str = "",
+    metadata_output: Optional[Dict[str, Any]] = None,
 ) -> Optional[Path]:
     """Write the JSON manifest. Returns the path, or None if it could not be
-    written; a manifest problem never changes the run's outcome."""
+    written; a manifest problem never changes the run's outcome.
+
+    ``metadata_output`` (--save-metadata only): its ``run_id`` and the rest are added as the keys ``run_id`` and
+    ``metadata_output``; without it the manifest is as before."""
     if path is None:
         return None
     payload = {
@@ -424,6 +428,10 @@ def write_manifest(
         "counts": count_states(outcomes),
         "files": [asdict(o) for o in outcomes],
     }
+    if metadata_output:
+        extra = dict(metadata_output)
+        payload["run_id"] = extra.pop("run_id", None)
+        payload["metadata_output"] = extra
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
