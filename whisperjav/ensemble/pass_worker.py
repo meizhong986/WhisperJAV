@@ -37,6 +37,8 @@ from whisperjav.pipelines.whisper_large_crispasr_pipeline import WhisperLargeCri
 from whisperjav.pipelines.moss_crispasr_pipeline import MossCrispASRPipeline
 from whisperjav.pipelines.haas_crispasr_pipeline import HaasCrispASRPipeline
 from whisperjav.pipelines.qwen3_asr_crispasr_pipeline import Qwen3AsrCrispASRPipeline
+from whisperjav.pipelines.crispasr_pipeline import (METADATA_SUFFIX as CRISPASR_METADATA_SUFFIX,
+                                                    METADATA_WARNING as CRISPASR_METADATA_WARNING)
 from whisperjav.crispasr.errors import FAILURE_PREFIX as CRISPASR_FAILURE_PREFIX, CrispASRRunError, CrispASRSetupError
 from whisperjav.modules.qwen_errors import QwenModelUnusable
 from whisperjav.crispasr.manifest import CRISPASR_PIPELINES
@@ -589,6 +591,10 @@ def _move_side_files(pipeline_output_dir: Path, file_output_dir: Path, basename:
             except OSError as e:
                 logger.debug("[Worker %s] Pass %s: side file %s not moved to %s: %s",
                              os.getpid(), pass_number, item, target_dir, e)
+                if not in_raw_subs and item.name.endswith(f".{CRISPASR_METADATA_SUFFIX}"):
+                    # --save-metadata (owner W834 safeguard 3): the record stays in the working folder, which is
+                    # deleted at the end of the pass; the user is told. The other side files keep today's behaviour.
+                    logger.warning(CRISPASR_METADATA_WARNING.format(filename=target_name, reason=e))
     return moved
 
 
@@ -853,6 +859,11 @@ def run_pass_worker(payload: WorkerPayload, result_file: str) -> None:
             # The CrispASR pipelines' raw copy and artifacts file, and ChronosJAV's raw copy (1.10.1, R-RAW), go to
             # the same folder.
             _configure_trace(pipeline, pass_number, Path(media_info.get('output_dir', payload.output_dir)))
+            # --save-metadata (GGUF passes, 1.10.4): the pipeline names its metadata file with this worker's language
+            # code, which _move_side_files matches ("en" with direct-to-english), and records the pass settings.
+            if getattr(pipeline, "metadata_output", False):
+                pipeline.metadata_language_code = language_code
+                pipeline.metadata_pass_config = pass_config
             # An Ensemble pass keeps its save-points (owner W462, W463 C1); pipelines without them ignore this. Named
             # by the file's position in this pass's list (1.10.3, D2 1b), as the Ensemble reads them.
             if hasattr(pipeline, "save_points"):
@@ -1671,6 +1682,9 @@ def _build_pipeline(
             # --debug. The worker carries it in extra_kwargs (the orchestrator's own
             # settings); pass_config never holds it.
             "save_metadata_json": bool(extra_kwargs.get("save_metadata_json", False)),
+            # --save-metadata and the run's identifier (1.10.4, owner W833): in extra_kwargs only when it is on.
+            "metadata_output": bool(extra_kwargs.get("save_metadata", False)),
+            "run_id": extra_kwargs.get("metadata_run_id"),
             "progress_display": None,
             # None: the pipeline's default model (whisperjav/crispasr/manifest.py).
             "model_name": pass_config.get("model") or None,
