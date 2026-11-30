@@ -546,6 +546,15 @@ def main():
     # Get model
     model = merged.get('model') or provider_config['model']
 
+    # OpenCode: the endpoint a key may use depends on the plan the gateway has it on, and
+    # the key is only known now. Resolve it here and point Custom Server at the endpoint
+    # that answers for it -- before the model check, which reads that endpoint's list.
+    if provider_name == 'opencode' and not (hasattr(args, 'endpoint') and args.endpoint):
+        from .providers import opencode_provider_config
+        provider_config = opencode_provider_config(api_key)
+        print(f"[TRANSLATE]   OpenCode endpoint: {provider_config['server_address']}"
+              f"{provider_config['endpoint']}", file=sys.stderr)
+
     # 1.10.3 (owner W624 A): the chosen model looked up in the provider's own list for this key; a missing model
     # is named at the start with the models the key can use. The translation goes on either way. Not with
     # --endpoint: the list is read at the provider's own address, and the key may be meant for the user's server.
