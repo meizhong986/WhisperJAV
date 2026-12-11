@@ -3848,6 +3848,11 @@ class WhisperJAVAPI:
         if config.get('debug', False):
             args += ["--debug"]
 
+        # --save-metadata (1.10.4, owner W842 INPUT2, W843 D6): the Advanced Options checkbox "Save metadata", sent
+        # with Ensemble tab runs only (a Transcription Mode run does not read it).
+        if config.get('save_metadata', False):
+            args += ["--save-metadata"]
+
         # Output format (srt/vtt/both)
         output_format = config.get('output_format', 'srt')
         if output_format and output_format != 'srt':
@@ -4376,6 +4381,7 @@ class WhisperJAVAPI:
         "output_to_source":          "outputToSource",
         "output_dir":                "outputDir",
         "debug_logging":             "debugLogging",
+        "save_metadata":             "saveMetadata",   # 1.10.4 (owner W842 INPUT2, W843)
         "output_format":             "outputFormat",
         "keep_temp":                 "keepTemp",
         "skip_existing":             "skipExisting",

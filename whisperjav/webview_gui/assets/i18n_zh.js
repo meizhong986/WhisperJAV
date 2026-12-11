@@ -79,6 +79,8 @@ window.WJ_I18N_ZH = {
   "Model override": "模型覆盖",
   "Async processing": "异步处理",
   "Debug logging": "调试日志",
+  "Save metadata": "保存元数据",
+  "Ensemble runs: save each GGUF or ChronosJAV pass's configuration, scenes and VAD groups as <name>.<language>.pass<N>.metadata.json beside its subtitle file.": "专家模式运行：把每个 GGUF 或 ChronosJAV 轮次的配置、场景和 VAD 组保存为 <name>.<language>.pass<N>.metadata.json，放在它的字幕文件旁边。",
   "Both": "两者",
   "Keep temp files": "保留临时文件",
   "Skip files that already have a WhisperJAV subtitle in the output folder": "跳过输出文件夹中已有 WhisperJAV 字幕的文件",

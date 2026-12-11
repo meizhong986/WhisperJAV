@@ -50,6 +50,8 @@ DEFAULT_GUI_SETTINGS = {
     "output_to_source": True,
     "output_dir": "",
     "debug_logging": False,
+    # 1.10.4 (owner W842 INPUT2, W843): the Advanced Options checkbox "Save metadata", off, sent with Ensemble runs.
+    "save_metadata": False,
     "keep_temp": False,
     "skip_existing": False,
     "remember_settings": False,

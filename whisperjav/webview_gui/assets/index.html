@@ -339,6 +339,13 @@
                                         <span>Debug logging</span>
                                     </label>
                                 </div>
+                                <!-- 1.10.4 (owner W842 INPUT2, W843 D5, D6): --save-metadata, sent with Ensemble runs only -->
+                                <div class="form-group">
+                                    <label class="checkbox-label" title="Ensemble runs: save each GGUF or ChronosJAV pass's configuration, scenes and VAD groups as &lt;name&gt;.&lt;language&gt;.pass&lt;N&gt;.metadata.json beside its subtitle file.">
+                                        <input type="checkbox" id="saveMetadata">
+                                        <span>Save metadata</span>
+                                    </label>
+                                </div>
                                 <div class="form-group tight-pair">
                                     <label for="outputFormat" class="form-label" style="white-space: nowrap;">Output:</label>
                                     <select id="outputFormat" class="form-select">

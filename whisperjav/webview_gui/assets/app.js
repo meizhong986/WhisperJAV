@@ -7101,6 +7101,8 @@ const EnsembleManager = {
             source_language: document.getElementById('source-language').value,
             subs_language: document.getElementById('language').value,
             debug: document.getElementById('debugLogging').checked,
+            // 1.10.4 (owner W842 INPUT2, W843 D6): Advanced Options' "Save metadata", sent with Ensemble runs only.
+            save_metadata: document.getElementById('saveMetadata')?.checked || false,
             keep_temp: document.getElementById('keepTemp').checked,
             skip_existing: document.getElementById('skipExisting').checked,
             fail_on_empty: document.getElementById('failOnEmpty').checked,
@@ -9592,6 +9594,7 @@ const SettingsPersistence = {
         'outputFormat':     { key: 'outputFormat',   prop: 'value' },
         'tempDir':          { key: 'tempDir',        prop: 'value' },
         'debugLogging':     { key: 'debugLogging',   prop: 'checked' },
+        'saveMetadata':     { key: 'saveMetadata',   prop: 'checked' },   // 1.10.4 (owner W842 INPUT2)
         'keepTemp':         { key: 'keepTemp',       prop: 'checked' },
         'skipExisting':     { key: 'skipExisting',   prop: 'checked' },
         'offlineMode':      { key: 'offlineMode',    prop: 'checked' },
