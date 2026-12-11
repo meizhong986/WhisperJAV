@@ -151,6 +151,47 @@ def _is_full_scene(frames: list, scene_s: float) -> bool:
     return len(frames) == 1 and frames[0].start <= 0.0 and frames[0].end >= scene_s - 0.01
 
 
+def framing_entry(scene_idx: int, frames: list, framing_meta: dict, audio_path: Any, framing_path: Any,
+                  dual_track: bool, framing_samples: int, sr: int) -> dict:
+    """--save-metadata (1.10.4, ChronosJAV Ensemble passes; owner W841-W843; design
+    docs/plans/design/2026-11-29-chronosjav-metadata-output-design.md, section 5): what one scene's frames gave the ASR
+    model, with the expressions _step1_frame_and_slice() cuts with and the test _step2_4_generate_and_clean() sends
+    with. Reads only; the frames and the framer's dictionary are copied, never changed."""
+    meta = copy.deepcopy(dict(framing_meta or {}))
+    reported = meta.pop("segmenter_params", None)
+    error = meta.pop("segmenter_error", None)
+    entry: dict = {"scene_index": scene_idx, "wav_read": Path(audio_path).name if audio_path is not None else None}
+    if dual_track:
+        entry["framing_wav"] = Path(framing_path).name if framing_path is not None else None
+    entry.update(wav_sample_rate_hz=int(sr), input_samples=int(framing_samples))
+    if error:
+        entry["segmenter_error"] = error
+    entry["framer"] = meta
+    whole = _is_full_scene(frames, framing_samples / sr) if sr else False
+    sent: list = []
+    not_sent: list = []
+    for frame in frames:
+        item: dict = {"start_s": frame.start, "end_s": frame.end, "from_group": None}
+        if whole:
+            item.update(samples=[0, int(framing_samples)], whole_scene=True)
+        else:
+            item["samples"] = [int(frame.start * sr), int(frame.end * sr)]
+        if frame.text is not None:
+            item["not_sent"] = "carries its own text"
+            not_sent.append(item)
+        elif frame.duration < MIN_MODEL_AUDIO_S:
+            item["not_sent"] = f"under {MIN_MODEL_AUDIO_S} s"
+            not_sent.append(item)
+        else:
+            sent.append(item)
+    entry["vad_groups_sent"] = sent
+    if not_sent:
+        entry["vad_groups_not_sent"] = not_sent
+    if reported is not None:
+        entry["_reported"] = reported
+    return entry
+
+
 class DecoupledSubtitlePipeline:
     """
     Model-agnostic subtitle generation pipeline.
@@ -238,6 +279,13 @@ class DecoupledSubtitlePipeline:
         self.timing_partial: Optional[str] = None
         self._last_timing_counts = (0, 0)
 
+        # --save-metadata (1.10.4, ChronosJAV Ensemble passes; owner W841-W843): set True only by QwenPipeline with
+        # the switch on. Then process_scenes() starts framing_record afresh and the first framing pass adds one entry
+        # per scene (framing_entry); off (the default), nothing is kept. A capture failure is kept in its problems and
+        # never reaches the subtitles.
+        self.keep_framing = False
+        self.framing_record: Optional[dict[str, Any]] = None
+
         # Temp files for cleanup
         self._temp_files: list[Path] = []
 
@@ -285,6 +333,7 @@ class DecoupledSubtitlePipeline:
         # groups, so the scene has no frame and its speech is not transcribed); the pipeline names them in the run
         # summary as the GGUF pipelines do. Counted in the first pass only, not in a step-down retry.
         self.segmenter_failed_scenes = 0
+        self.framing_record = {"scenes": [], "problems": []} if self.keep_framing else None
 
         logger.info(
             "Processing %d scenes (aligner=%s, timer=%s, step-down=%s%s)",
@@ -518,11 +567,17 @@ class DecoupledSubtitlePipeline:
             [vad_audio_paths[i] for i in collapsed_indices]
             if vad_audio_paths else None
         )
-        return self._run_pass(
-            retry_audio_paths, retry_durations, retry_speech_regions,
-            framer_override_max_group=self.stepdown_config.fallback_max_group_s,
-            vad_audio_paths=retry_vad_paths,
-        )
+        # --save-metadata records the first framing only (owner W843 D1): the capture is held off for the retry, also
+        # when its group length is None (a null typed into the qwen params), which would look like a first pass.
+        kept, self.framing_record = self.framing_record, None
+        try:
+            return self._run_pass(
+                retry_audio_paths, retry_durations, retry_speech_regions,
+                framer_override_max_group=self.stepdown_config.fallback_max_group_s,
+                vad_audio_paths=retry_vad_paths,
+            )
+        finally:
+            self.framing_record = kept
 
     @staticmethod
     def _is_collapsed(diag: dict[str, Any]) -> bool:
@@ -613,6 +668,16 @@ class DecoupledSubtitlePipeline:
             frame_speech_regions.append(regions)
             # "3a" refined display starts (VadGroupedFramer; None elsewhere)
             frame_speech_starts.append(framing_result.metadata.get("speech_starts"))
+
+            # --save-metadata: this scene's frames as the ASR model is given them, first framing pass only (owner
+            # W843 D1: a step-down retry's frames are not recorded). Its own guard: nothing here reaches the frames.
+            if self.framing_record is not None and framer_override_max_group is None:
+                try:
+                    self.framing_record["scenes"].append(framing_entry(
+                        scene_idx, frames, framing_result.metadata, audio_path, framing_path, dual_track,
+                        len(framing_audio), sr))
+                except Exception as e:  # noqa: BLE001 - nothing of the metadata may reach the subtitles
+                    self.framing_record["problems"].append(f"scene {scene_idx} framing: {type(e).__name__}: {e}")
 
             if pathless:
                 # In-memory slicing — NO temp WAV. ASR always reads the ORIGINAL

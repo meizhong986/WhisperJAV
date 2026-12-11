@@ -859,8 +859,9 @@ def run_pass_worker(payload: WorkerPayload, result_file: str) -> None:
             # The CrispASR pipelines' raw copy and artifacts file, and ChronosJAV's raw copy (1.10.1, R-RAW), go to
             # the same folder.
             _configure_trace(pipeline, pass_number, Path(media_info.get('output_dir', payload.output_dir)))
-            # --save-metadata (GGUF passes, 1.10.4): the pipeline names its metadata file with this worker's language
-            # code, which _move_side_files matches ("en" with direct-to-english), and records the pass settings.
+            # --save-metadata (GGUF and ChronosJAV passes, 1.10.4): the pipeline names its metadata file with this
+            # worker's language code, which _move_side_files matches ("en" with direct-to-english), and records the
+            # pass settings.
             if getattr(pipeline, "metadata_output", False):
                 pipeline.metadata_language_code = language_code
                 pipeline.metadata_pass_config = pass_config
@@ -1641,6 +1642,10 @@ def _build_pipeline(
                 keep_temp_files=keep_temp_files,
                 progress_display=None,
                 subs_language=subs_language,
+                # --save-metadata and the run's identifier (1.10.4, ChronosJAV Ensemble passes, owner W842, W843): as
+                # the GGUF passes get them; in extra_kwargs only when the switch is on.
+                metadata_output=bool(extra_kwargs.get("save_metadata", False)),
+                run_id=extra_kwargs.get("metadata_run_id"),
                 **qwen_pipeline_params,
             )
             logger.debug(

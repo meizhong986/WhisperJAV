@@ -59,6 +59,29 @@ from whisperjav.utils.logger import logger
 #   - SpeechSegmenterFactory (from whisperjav.modules.speech_segmentation)
 #   - DecoupledSubtitlePipeline (from whisperjav.modules.subtitle_pipeline.orchestrator)
 
+# --save-metadata (1.10.4, ChronosJAV Ensemble passes; owner W841-W843; design
+# docs/plans/design/2026-11-29-chronosjav-metadata-output-design.md). The warning is the owner's text (W834 decision 3),
+# the same as crispasr_pipeline.METADATA_WARNING (tests/test_chronosjav_metadata_output.py checks it); kept here so it
+# is printed even when that module cannot be imported.
+_METADATA_WARNING = "Could not save metadata to {filename}: {reason}. Subtitle output is unaffected."
+# anime-whisper's Whisper processor reads this much audio at most (transformers WhisperFeatureExtractor: chunk_length
+# 30, truncation on by default).
+ANIME_WHISPER_WINDOW_S = 30.0
+_METADATA_UNAVAILABLE = (
+    "the user's typed pass settings (pass_settings.pass_config holds them after main.py filled its defaults)",
+    "speech segment confidences (the framer keeps each segment's start and end only)",
+    "what the ASR model's library does inside a call, beyond speech_segmentation.model_input",
+)
+# Outside the MVP (owner W841; W843 D1, D2, D4).
+_METADATA_NOT_RECORDED = (
+    "the clean-up's (Phase 8) results, beyond the counts the existing record already holds",
+    "the aligner's and the timing model's output",
+    "Phase 4's speech segmenter run: its speech segments can shape subtitle times after the model, but are not "
+    "what the model is given",
+    "a step-down retry's VAD groups: a scene marked stepdown_retried took its subtitles from a second framing",
+    "VAD groups given to the model again one by one after a failed batch call (then with the full token limit)",
+)
+
 
 class InputMode(Enum):
     """
@@ -203,9 +226,18 @@ class QwenPipeline(BasePipeline):
         # Output
         subs_language: str = "native",
 
+        # --save-metadata (1.10.4, ChronosJAV Ensemble passes; owner W841-W843): write this file's metadata record
+        # beside its subtitle file (ensemble/pass_worker.py passes both; main.py's single pass does not, W842 INPUT1).
+        metadata_output: bool = False,
+        run_id: Optional[str] = None,
+
         **kwargs,
     ):
         """Initialize QwenPipeline with Qwen-specific configuration."""
+        # --save-metadata: the arguments as received, a shallow copy taken before anything changes them (the params
+        # dump, design section 5). Read only by the metadata record.
+        _arguments = {k: v for k, v in locals().items() if k not in ("self", "kwargs", "__class__")}
+        _arguments.update(kwargs)
         super().__init__(
             output_dir=output_dir,
             temp_dir=temp_dir,
@@ -215,6 +247,15 @@ class QwenPipeline(BasePipeline):
 
         # Progress display
         self.progress_display = progress_display
+
+        # --save-metadata. The pass worker sets the two below for any pipeline with metadata_output (its language
+        # code, which the side-file move matches, and the pass settings; pass_worker.py, before process()).
+        self.metadata_output = bool(metadata_output)
+        self.run_id = run_id
+        self.metadata_language_code: Optional[str] = None
+        self.metadata_pass_config: Optional[Dict[str, Any]] = None
+        self._metadata_arguments: Optional[Dict[str, Any]] = _arguments if self.metadata_output else None
+        self._framer_kwargs: Dict[str, Any] = {}
 
         # === Input Mode Configuration ===
         # Parse input mode — legacy modes are mapped to assembly configs
@@ -403,6 +444,8 @@ class QwenPipeline(BasePipeline):
         # Decoupled Subtitle Pipeline (ADR-006) — always constructed
         # Components are lightweight — no model loading until process() time
         self._subtitle_pipeline = self._build_subtitle_pipeline()
+        if self.metadata_output:
+            self._subtitle_pipeline.keep_framing = True  # --save-metadata only (orchestrator.framing_entry)
 
         logger.debug(
             "Initialized (model=%s, input_mode=%s, safe_chunking=%s, "
@@ -513,6 +556,7 @@ class QwenPipeline(BasePipeline):
                 "(requires timestamps argument)"
             )
         framer = TemporalFramerFactory.create(self.framer_backend, **framer_kwargs)
+        self._framer_kwargs = {"framer": self.framer_backend, **framer_kwargs}  # read by --save-metadata only
 
         # TextGenerator: selected by generator_backend (v1.8.6+)
         if self.generator_backend == "anime-whisper":
@@ -710,6 +754,195 @@ class QwenPipeline(BasePipeline):
             return None
         logger.info("Phase 8: saving a copy of the original to %s", target)
         return target
+
+    # ------------------------------------------------------------------
+    # --save-metadata (1.10.4, ChronosJAV Ensemble passes; owner W840-W843; design
+    # docs/plans/design/2026-11-29-chronosjav-metadata-output-design.md, section 5). The GGUF record's shape and
+    # names (W843 D3); what the ASR model was given, per VAD group, and the params dump; no clean-up results added
+    # (W841, W843 D4). Built and written after the subtitle file, in _write_metadata's own guard.
+    # ------------------------------------------------------------------
+
+    def _metadata_names(self, basename: str, final_srt: Path) -> Tuple[str, str, str]:
+        """(the name written here, the name the record ends up with, the subtitle file it describes), with the pass
+        worker's language code, which its side-file move matches (pass_worker._side_file_target), as the GGUF
+        pipelines name theirs (crispasr_pipeline._metadata_names)."""
+        from whisperjav.pipelines.crispasr_pipeline import METADATA_SUFFIX
+
+        code = self.metadata_language_code or self.lang_code
+        written = f"{basename}.{code}.whisperjav.{METADATA_SUFFIX}"
+        if self.pass_tag:
+            stem = f"{basename}.{code}.{self.pass_tag}"
+            return written, f"{stem}.{METADATA_SUFFIX}", f"{stem}.srt"
+        return written, written, final_srt.name
+
+    def _metadata_record(self, md: Dict, final_srt: Path, srt_name: str, scene_paths: list,
+                         orch_results: list) -> Dict[str, Any]:
+        """This file's record: the existing per-file record (a deep copy; the returned one is unchanged) with the
+        sections metadata_output, pass_settings, scene_detection and speech_segmentation."""
+        import copy
+        import hashlib
+        from whisperjav.__version__ import __version__
+        from whisperjav.modules.model_audio import MIN_MODEL_AUDIO_S
+        from whisperjav.pipelines.crispasr_pipeline import (METADATA_STRUCTURE_VERSION, _same_value,
+                                                            _segmenter_basis, _without_left_out)
+
+        record = copy.deepcopy(md)
+        record["metadata_master"]["structure_version"] = METADATA_STRUCTURE_VERSION
+        orch = self._subtitle_pipeline
+        framing = getattr(orch, "framing_record", None)
+        problems = list(framing["problems"]) if framing is not None else ["the frames were not captured"]
+        unavailable = list(_METADATA_UNAVAILABLE)
+
+        # The params dump (design section 5): the pass settings, and the arguments the pipeline received.
+        pass_config, left_out = (_without_left_out(self.metadata_pass_config, "pass_config")
+                                 if self.metadata_pass_config is not None else (None, []))
+        if pass_config is None:
+            unavailable.append("the pass's settings (not handed over by an Ensemble pass worker)")
+        arguments = dict(self._metadata_arguments or {})
+        if "progress_display" in arguments:
+            arguments.pop("progress_display")
+            left_out.append("pipeline_arguments.progress_display")
+        arguments, left_args = _without_left_out(arguments, "pipeline_arguments")
+        left_out.extend(left_args)
+
+        def name(part: Any) -> Optional[str]:
+            return None if part is None else type(part).__name__
+
+        anime = self.generator_backend == "anime-whisper"
+        stepdown = getattr(orch, "stepdown_config", None)
+        resolved = {
+            "pipeline_arguments": arguments,
+            "framer": self.framer_backend,
+            "asr_model": {"generator_backend": self.generator_backend, "model_id": self.model_id,
+                          "generator": name(getattr(orch, "generator", None))},
+            "text_cleaner": name(getattr(orch, "cleaner", None)),
+            "aligner": name(getattr(orch, "aligner", None)),
+            "aligner_id": self._asr_config.get("aligner_id") if getattr(orch, "aligner", None) is not None else None,
+            "timing_model": name(getattr(orch, "timer", None)),
+            "timestamp_mode": getattr(self.timestamp_mode, "value", self.timestamp_mode),
+            "regroup_mode": getattr(self.regroup_mode, "value", self.regroup_mode),
+            "stepdown": bool(stepdown is not None and getattr(stepdown, "enabled", False)),
+            "context": self._asr_config.get("context", ""),
+            "anime_leading_silence_ms": self.anime_leading_silence_ms if anime else None,
+            "speech_enhancer": {"backend": self.enhancer_backend, "model": self.enhancer_model},
+            "enhance_for_vad": self._enhance_for_vad,
+            "extraction_sample_rate_hz": getattr(self.audio_extractor, "sample_rate", None),
+        }
+
+        # The scenes: their times in the media file's audio, and the file the ASR model read.
+        scene_detection = {
+            "configured": self.scene_method,
+            "times": "seconds in the media file's extracted audio",
+            "scenes": [{"scene_id": i, "start_s": sp[1], "end_s": sp[2], "wav": Path(sp[0]).name}
+                       for i, sp in enumerate(scene_paths)],
+        }
+
+        # What the ASR model was given, per VAD group (orchestrator.framing_entry), first framing pass only.
+        retried = {i for i, item in enumerate(orch_results or [])
+                   if isinstance(item, (tuple, list)) and len(item) > 1 and isinstance(item[1], dict)
+                   and (item[1].get("stepdown") or {}).get("attempted")}
+        lead_s = self.anime_leading_silence_ms / 1000.0 if anime else None
+        scenes = []
+        captured = copy.deepcopy(framing["scenes"]) if framing is not None else []
+        reported = next((sc["_reported"] for sc in captured if "_reported" in sc), None)
+        for sc in captured:
+            own = sc.pop("_reported", None)
+            index = sc.pop("scene_index", None)
+            entry = {"scene_id": index, **sc}
+            if own is not None and not _same_value(own, reported):
+                entry["backend_reported"] = own
+            if index in retried:
+                entry["stepdown_retried"] = True
+            if lead_s is not None:
+                for group in entry.get("vad_groups_sent", []):
+                    group["model_read_s"] = min(group["end_s"] - group["start_s"], ANIME_WHISPER_WINDOW_S - lead_s)
+            scenes.append(entry)
+        if anime:
+            model_input = (f"anime-whisper: {self.anime_leading_silence_ms} ms of silence before every VAD group, "
+                           f"then its Whisper processor reads {ANIME_WHISPER_WINDOW_S:g} s at most (a shorter window "
+                           f"padded, a longer one cut); model_read_s is the part of each VAD group it reads")
+        elif self.generator_backend == "qwen3":
+            model_input = ("Qwen3-ASR: each VAD group's audio whole (the qwen_asr package divides only audio over "
+                           "1200 s), with the context text (pass_settings.resolved.context)")
+        else:
+            model_input = f"{self.generator_backend}: what the model does inside a call is not checked"
+        vad_grouped = self.framer_backend == "vad-grouped"
+        speech = {
+            "configured": self.segmenter_backend,
+            "framer": self.framer_backend,
+            "as_handed_to_factory": copy.deepcopy(self._framer_kwargs),
+            "model_minimum_s": MIN_MODEL_AUDIO_S,
+            "backend_reported": reported,
+            "basis": (_segmenter_basis(self.segmenter_backend) if vad_grouped else
+                      {"note": f"the {self.framer_backend} framer: the frames are not made by a speech segmenter"}),
+            "times": "scene time, seconds; add the scene's start_s (scene_detection.scenes) for media-file time",
+            "samples": ("int(seconds x wav_sample_rate_hz), the cutter's own expression; an end can lie past the "
+                        "audio actually cut (a slice stops at the audio's end); with dual track the frames are found "
+                        "on framing_wav and cut from wav_read, taken as the same length"),
+            "model_input": model_input,
+            "scenes": scenes,
+        }
+        if self.enhancer_backend not in ("", "none", None):
+            speech["enhanced_audio"] = ("the framer read the enhanced scene audio; that it keeps the original's time "
+                                        "alignment is the chain's assumption, not established")
+
+        record["metadata_output"] = {
+            "whisperjav_version": __version__,
+            "run_id": self.run_id,
+            "pass": self.pass_tag,
+            "status": "incomplete" if problems else "complete",
+            "problems": problems,
+            "subtitle_file": {"name": srt_name, "sha256": hashlib.sha256(final_srt.read_bytes()).hexdigest(),
+                              "subtitles": md.get("summary", {}).get("final_subtitles_refined"),
+                              "note": ("the SRT as this pass wrote it; a later step of the run (--output-format vtt) "
+                                       "can convert and remove it")},
+            "units": {"seconds": "float, unrounded", "samples": "integer index at the stated sample rate"},
+            "converted_values": [],
+            "unavailable": unavailable,
+            "not_recorded": list(_METADATA_NOT_RECORDED),
+        }
+        record["pass_settings"] = {
+            "pass_config": pass_config,
+            "pass_config_is": ("the pass's settings as the pass worker received them, after main.py filled its "
+                               "defaults"),
+            "left_out": left_out,
+            "resolved": resolved,
+        }
+        record["scene_detection"] = scene_detection
+        record["speech_segmentation"] = speech
+        return record
+
+    def _write_metadata(self, md: Dict, final_srt: Path, basename: str, scene_paths: list,
+                        orch_results: list) -> None:
+        """--save-metadata: this file's record, as strict JSON, beside its subtitle file, written to a temporary name
+        that does not start with the media file's name, then renamed (the GGUF rules, design section 5). Any failure
+        gives one warning; the subtitle file, the returned record and the exit status are untouched."""
+        temporary: Optional[Path] = None
+        shown = f"{basename} metadata"
+        try:
+            from whisperjav.pipelines.crispasr_pipeline import METADATA_INCOMPLETE, METADATA_WARNING, _json_safe
+
+            written, shown, srt_name = self._metadata_names(basename, final_srt)
+            converted: List[Dict[str, str]] = []
+            record = _json_safe(self._metadata_record(md, final_srt, srt_name, scene_paths, orch_results), "",
+                                converted)
+            record["metadata_output"]["converted_values"] = converted
+            text = json.dumps(record, ensure_ascii=False, indent=1, allow_nan=False)
+            self.output_dir.mkdir(parents=True, exist_ok=True)
+            temporary = self.output_dir / f".metadata-{os.getpid()}-{time.time_ns()}.tmp"
+            temporary.write_text(text, encoding="utf-8")
+            os.replace(temporary, self.output_dir / written)
+            temporary = None
+            problems = record["metadata_output"]["problems"]
+            if problems:
+                logger.warning(METADATA_INCOMPLETE.format(filename=shown, reason=problems[0]))
+        except Exception as e:  # noqa: BLE001 - the subtitles are already written and must stay as they are
+            logger.warning(_METADATA_WARNING.format(filename=shown, reason=e))
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def process(self, media_info: Dict) -> Dict:
         """
@@ -1485,6 +1718,11 @@ class QwenPipeline(BasePipeline):
             master_metadata["summary"]["final_subtitles_refined"],
             str(timedelta(seconds=int(total_time))),
         )
+
+        # --save-metadata (1.10.4, ChronosJAV Ensemble passes): this file's record, after the subtitle file and the
+        # summary, in its own guard; master_metadata, the subtitles and the exit status are not touched.
+        if self.metadata_output:
+            self._write_metadata(master_metadata, final_srt_path, media_basename, scene_paths, orch_results)
 
         # Save metadata JSON if debug mode
         if self.save_metadata_json:

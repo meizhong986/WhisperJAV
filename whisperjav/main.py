@@ -706,10 +706,12 @@ def parse_arguments():
                                help="Console output verbosity (overrides config)")
     progress_group.add_argument("--debug", action="store_true",
                                help="Enable debug logging and preserve metadata JSON files in temp directory")
-    # 1.10.4 (owner W833, W834 decision 3, W837): independent of --debug; GGUF Ensemble passes only.
+    # 1.10.4 (owner W833, W834 decision 3, W837; W842, W843): independent of --debug; GGUF and ChronosJAV Ensemble
+    # passes only.
     progress_group.add_argument("--save-metadata", action="store_true",
                                help="Save pipeline configuration, scene detection and speech segmentation metadata "
-                                    "alongside subtitle outputs. Currently supported by GGUF Ensemble passes.")
+                                    "alongside subtitle outputs. Currently supported by GGUF and ChronosJAV Ensemble "
+                                    "passes.")
     progress_group.add_argument("--crash-trace", action="store_true",
                                help="Enable crash tracing (writes to crash_traces/ for debugging ctranslate2 crashes)")
 
@@ -2525,9 +2527,11 @@ def metadata_run_id(started_at) -> str:
 
 
 def save_metadata_supported(args: argparse.Namespace) -> bool:
-    """Whether a pass of this run can write metadata: an Ensemble pass on a GGUF pipeline."""
+    """Whether a pass of this run can write metadata: an Ensemble pass on a GGUF pipeline or on ChronosJAV (pipeline
+    qwen, which runs Qwen3-ASR and anime-whisper; 1.10.4, owner W842 INPUT1: Ensemble passes only, not --mode qwen)."""
     return bool(getattr(args, 'ensemble', False)) and any(
-        getattr(args, name, None) in CRISPASR_PIPELINES for name in ('pass1_pipeline', 'pass2_pipeline'))
+        getattr(args, name, None) in CRISPASR_PIPELINES or getattr(args, name, None) == "qwen"
+        for name in ('pass1_pipeline', 'pass2_pipeline'))
 
 
 def _finish_run(outcomes: List[FileOutcome], args: argparse.Namespace,
@@ -2561,8 +2565,8 @@ def _finish_run(outcomes: List[FileOutcome], args: argparse.Namespace,
             note=note,
             # --save-metadata only: the run's identifier and the metadata files' name rule (design section 8).
             metadata_output=({"run_id": metadata_run_id(started_at), "save_metadata": True,
-                              "file_name": "<name>.<language>.pass<N>.metadata.json, beside each GGUF Ensemble "
-                                           "pass's subtitle file"}
+                              "file_name": "<name>.<language>.pass<N>.metadata.json, beside each GGUF or "
+                                           "ChronosJAV Ensemble pass's subtitle file"}
                              if getattr(args, 'save_metadata', False) and started_at is not None else None),
         )
         print_summary(outcomes, fail_on, status, manifest_path, note)
