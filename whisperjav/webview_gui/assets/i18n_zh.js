@@ -795,7 +795,7 @@ window.WJ_I18N_ZH = {
   "{part}: {raw_label} — downloaded": "{part}：{raw_label}——已下载",
   "{part}: {raw_label} — not downloaded yet ({raw_size}); downloaded the first time it is used": "{part}：{raw_label}——尚未下载（{raw_size}）；第一次使用时下载",
   "GPU: asks for the NVIDIA GPU (CUDA)": "GPU：请求使用 NVIDIA GPU（CUDA）",
-  "GPU: asks for the Apple GPU (Metal), not yet tested on a Mac": "GPU：请求使用 Apple GPU（Metal），尚未在 Mac 上测试",
+  "GPU: asks for the Apple GPU (Metal)": "GPU：请求使用 Apple GPU（Metal）",
   "GPU: asks for this PC's GPU through Vulkan (AMD, Intel or older NVIDIA card; experimental, not tested)": "GPU：请求通过 Vulkan 使用本机的 GPU（AMD、Intel 或较旧的 NVIDIA 显卡；实验性，未经测试）",
   "CPU (not accelerated), several times slower: {raw_reason}": "CPU（未加速），慢好几倍：{raw_reason}",
   "{model} — its times came back evenly spread in WhisperJAV's tests; not recommended": "{model}——在 WhisperJAV 的测试中，它给出的时间分布得过于均匀；不推荐",

@@ -399,7 +399,7 @@ class PreflightChecker:
         elif best == "mps":
             self.results.append(CheckResult(
                 name="PyTorch", status=CheckStatus.PASS,
-                message=f"PyTorch {version}{own}: Apple GPU (Metal, through MPS) — not yet tested on a Mac"))
+                message=f"PyTorch {version}{own}: Apple GPU (Metal, through MPS)"))   # #515, W855 3
         elif acc is not None and acc.nvidia:
             reason, fix = _nvidia_reason(torch)
             if fix == FIX_DRIVER:

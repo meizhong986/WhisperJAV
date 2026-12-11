@@ -52,8 +52,8 @@ ACCELERATORS: Tuple[Accelerator, ...] = (
                 "timing model ask for your graphics card through Vulkan (experimental, not tested); all other "
                 "pipelines, and ChronosJAV's ASR model, run on the CPU (not accelerated)."),
     Accelerator("metal", "Apple GPU (Metal)", "cpu", "cpu", CPU_INDEX, False,
-                "The transformers pipeline asks for the Apple GPU (Metal); the GGUF pipelines and fidelity ask "
-                "for it too (not yet tested on a Mac); ChronosJAV's CrispASR aligner and timing model, when chosen, ask "
+                "The transformers pipeline and the GGUF pipelines ask for the Apple GPU (Metal); fidelity asks for "
+                "it too but is very slow on a Mac; ChronosJAV's CrispASR aligner and timing model, when chosen, ask "
                 "for it too (not yet tested on a Mac); balanced, fast, faster and ChronosJAV's ASR model run on the CPU "
                 "(not accelerated)."),
     Accelerator("own-pytorch", "Own PyTorch", "cpu", "vulkan", "", False,
@@ -235,7 +235,9 @@ NOTICE_DEVICE_CPU_CRISPASR = ("• The CrispASR aligner and ChronosJAV's timing 
                               "ask for the GPU: CrispASR cannot hold them on the CPU.")
 CPU_WHERE = "the CPU (not accelerated), several times slower than on a GPU"
 GGUF_VULKAN_WHERE = "ask for the GPU through Vulkan — experimental, not tested"
-GGUF_METAL_WHERE = "ask for the Apple GPU (Metal) — not yet tested on a Mac"
+# 1.10.4 (#515, owner W855 3): the Metal texts below no longer say "not yet tested on a Mac": the GGUF pipelines
+# ran on a user's Mac with 1.10.3.
+GGUF_METAL_WHERE = "ask for the Apple GPU (Metal)"
 GGUF_CUDA_WHERE = "the NVIDIA GPU (CUDA)"
 GGUF_CPU_WHERE = "the CPU (not accelerated)"
 GGUF_MISSING_WHERE = "cannot run here: CrispASR is not installed (run the WhisperJAV installer again)"
@@ -245,12 +247,12 @@ OWN_PYTORCH_WHERE = ("with your PyTorch, fidelity, transformers, ChronosJAV and 
 # `whisperjav --check`, the CrispASR line (T46).
 CHECK_CRISPASR_DEVICE = {"cuda": "asks for the NVIDIA GPU (CUDA)",
                          "vulkan": "asks for the GPU through Vulkan (experimental, not tested)",
-                         "metal": "asks for the Apple GPU (Metal) (not yet tested on a Mac)",
+                         "metal": "asks for the Apple GPU (Metal)",
                          "cpu": "CPU (not accelerated)"}
 
 # The GUI's CrispASR status panel under a pass row (T16).
 GUI_CRISPASR_RUNS_ON = {"cuda": "GPU: asks for the NVIDIA GPU (CUDA)",
-                        "metal": "GPU: asks for the Apple GPU (Metal), not yet tested on a Mac",
+                        "metal": "GPU: asks for the Apple GPU (Metal)",
                         "vulkan": ("GPU: asks for this PC's GPU through Vulkan (AMD, Intel or older NVIDIA card; "
                                    "experimental, not tested)")}
 GUI_CRISPASR_RUNS_ON_CPU = "CPU (not accelerated), several times slower: {reason}"

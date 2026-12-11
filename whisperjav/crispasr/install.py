@@ -76,8 +76,9 @@ STAGED_COPY_TEXT = ("CrispASR: the model was copied to {folder} ({size}), becaus
 STAGED_COPY_KEPT = "; the copy is kept for later runs"
 # The device line, once per pass (T6, revised in design 22.10).
 DEVICE_LINE_NVIDIA = "{label} asks CrispASR to use the NVIDIA GPU (CUDA) (CrispASR {version})."
-DEVICE_LINE_METAL = ("{label} asks CrispASR to use the Apple GPU (Metal) (CrispASR {version}); "
-                     "not yet tested on a Mac.")
+# 1.10.4 (#515, owner W855 3): the GGUF pipelines ran on a user's Mac with 1.10.3, so the line no longer says
+# "not yet tested on a Mac".
+DEVICE_LINE_METAL = "{label} asks CrispASR to use the Apple GPU (Metal) (CrispASR {version})."
 DEVICE_LINE_VULKAN = ("{label} asks CrispASR's Vulkan build to use this PC's GPU (CrispASR {version}). "
                       "GPUs through Vulkan are experimental and have not been tested on AMD or Intel "
                       "graphics cards.")

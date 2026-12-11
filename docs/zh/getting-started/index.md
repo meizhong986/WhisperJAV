@@ -28,8 +28,8 @@ GPU——显卡，或 Apple 芯片内置的 GPU——承担把语音转成文字
 | Windows 电脑，没有 WhisperJAV 能用的显卡 | 仅 CPU——安装程序会询问 | CPU（不加速） | CPU（不加速） |
 | Linux 电脑，带受支持的 NVIDIA GPU，驱动 570 或更新 | NVIDIA GPU（CUDA），自动选择 | x86-64 上为 NVIDIA GPU（CUDA）；ARM64 上为 CPU | NVIDIA GPU（CUDA）；ARM64 上 balanced、fast 和 faster 在 CPU 上 |
 | Linux 电脑，带 AMD 或 Intel GPU，或没有 GPU | 你自己的 PyTorch 或仅 CPU——安装程序会询问 | CPU（不加速） | 自己的 PyTorch：见下一行；仅 CPU：CPU（不加速） |
-| Apple silicon Mac，macOS 14 或更新 | Apple GPU（Metal），自动选择 | 请求使用 Apple GPU（Metal）——尚未在 Mac 上测试 | transformers：Apple GPU（Metal）；fidelity：请求使用它，尚未在 Mac 上测试；balanced、fast、faster 和 ChronosJAV：CPU（不加速） |
-| 任何受支持的电脑，你有适合自己 GPU 的 PyTorch 版本（例如 AMD GPU 的 ROCm 版） | 自己的 PyTorch：WhisperJAV 安装除 PyTorch 以外的一切 | Windows：请求通过 Vulkan 使用你的显卡（实验性，未经测试）；Linux：CPU；Mac：请求使用 Apple GPU（Metal），尚未在 Mac 上测试 | fidelity、transformers、ChronosJAV 和语音增强器请求使用你的 PyTorch 报告的 GPU（未经测试）；balanced、fast 和 faster 在 CPU 上运行，除非它们的引擎 CTranslate2 能看到 NVIDIA GPU |
+| Apple silicon Mac，macOS 14 或更新 | Apple GPU（Metal），自动选择 | 请求使用 Apple GPU（Metal） | transformers：Apple GPU（Metal）；fidelity：请求使用它，在 Mac 上非常慢；balanced、fast、faster 和 ChronosJAV：CPU（不加速） |
+| 任何受支持的电脑，你有适合自己 GPU 的 PyTorch 版本（例如 AMD GPU 的 ROCm 版） | 自己的 PyTorch：WhisperJAV 安装除 PyTorch 以外的一切 | Windows：请求通过 Vulkan 使用你的显卡（实验性，未经测试）；Linux：CPU；Mac：请求使用 Apple GPU（Metal） | fidelity、transformers、ChronosJAV 和语音增强器请求使用你的 PyTorch 报告的 GPU（未经测试）；balanced、fast 和 faster 在 CPU 上运行，除非它们的引擎 CTranslate2 能看到 NVIDIA GPU |
 
 WhisperSeg 语音分割器在所有安装中都在 CPU 上运行。
 

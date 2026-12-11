@@ -437,7 +437,7 @@ class TestTheStatusPanel:
     def test_apple_metal(self, api, stubbed):
         stubbed["runtime"] = {"device": "metal", "reason": None}
         assert api.get_crispasr_status("parakeet-crispasr")["lines"][1] == \
-            "GPU: asks for the Apple GPU (Metal), not yet tested on a Mac"   # Parakeet-CrispASR: no aligner
+            "GPU: asks for the Apple GPU (Metal)"   # Parakeet-CrispASR: no aligner (1.10.4, #515, W855 3)
 
     def test_crispasr_that_cannot_run(self, api, stubbed):
         stubbed["runtime"] = {"problem": "CrispASR is not installed in this WhisperJAV. Run the WhisperJAV installer again."}

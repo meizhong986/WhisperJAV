@@ -27,8 +27,8 @@ GGUF 处理管线共九个：Parakeet-CrispASR、Cohere-CrispASR；1.10.1 新增
 | NVIDIA GPU（CUDA），Windows 和 Linux x86-64 | CUDA 版 | NVIDIA GPU |
 | 通过 Vulkan 使用 GPU（Windows） | Vulkan 版 | 通过 Vulkan 使用你的显卡——实验性，未经测试 |
 | 自己的 PyTorch，Windows | Vulkan 版 | 通过 Vulkan 使用你的显卡——实验性，未经测试 |
-| Apple GPU（Metal），Apple silicon Mac | macOS 版 | 请求使用 Apple GPU（Metal）——尚未在 Mac 上测试 |
-| 自己的 PyTorch，Apple silicon Mac | macOS 版 | 请求使用 Apple GPU（Metal）——尚未在 Mac 上测试 |
+| Apple GPU（Metal），Apple silicon Mac | macOS 版 | 请求使用 Apple GPU（Metal） |
+| 自己的 PyTorch，Apple silicon Mac | macOS 版 | 请求使用 Apple GPU（Metal） |
 | 仅 CPU；Linux 上的自己的 PyTorch；ARM64 Linux | CPU 版 | CPU（不加速），慢好几倍 |
 
 处理器必须支持 AVX2（Intel 2013 年以后、AMD 2015 年以后的处理器）。不支持时，GGUF 处理管线会在读取任何音频之前停止并给出提示；其他所有处理管线照常工作。

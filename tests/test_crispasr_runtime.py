@@ -152,7 +152,8 @@ class TestTheDeviceRule:
         machine.best = "mps"
         choice = install.choose_device(None, "cpu", "0.8.44", sys_platform="darwin")
         assert (choice.use_gpu, choice.device) == (True, "metal")
-        assert "not yet tested on a Mac" in choice.device_line("Parakeet-CrispASR")
+        line = choice.device_line("Parakeet-CrispASR")   # 1.10.4 (#515, W855 3): no "not yet tested" clause
+        assert "the Apple GPU (Metal)" in line and "not yet tested" not in line
 
     def test_cpu_build_on_a_mac_without_a_gpu(self, machine):
         machine.best = "cpu"

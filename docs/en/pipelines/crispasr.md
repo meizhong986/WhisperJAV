@@ -25,8 +25,8 @@ Every install since 1.10.0 includes CrispASR, in the build that fits the acceler
 | NVIDIA GPU (CUDA), Windows and Linux x86-64 | CUDA build | the NVIDIA GPU |
 | GPU through Vulkan (Windows) | Vulkan build | your graphics card through Vulkan — experimental, not tested |
 | Own PyTorch, Windows | Vulkan build | your graphics card through Vulkan — experimental, not tested |
-| Apple GPU (Metal), Apple silicon Mac | macOS build | asks for the Apple GPU (Metal) — not yet tested on a Mac |
-| Own PyTorch, Apple silicon Mac | macOS build | asks for the Apple GPU (Metal) — not yet tested on a Mac |
+| Apple GPU (Metal), Apple silicon Mac | macOS build | asks for the Apple GPU (Metal) |
+| Own PyTorch, Apple silicon Mac | macOS build | asks for the Apple GPU (Metal) |
 | CPU only; Own PyTorch on Linux; Linux on ARM64 | CPU build | the CPU (not accelerated), several times slower |
 
 The processor must support AVX2 (Intel processors since 2013, AMD since 2015). Without it, the GGUF pipelines stop with a message before any audio is read; every other pipeline works.

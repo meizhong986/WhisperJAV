@@ -300,7 +300,7 @@ You choose your kind of computer once, when you install WhisperJAV.
 |---|---|
 | NVIDIA graphics card | Every pipeline. |
 | AMD or Intel graphics card, or an older NVIDIA card (Windows) | The GGUF pipelines (Ensemble tab, Pipeline menu groups "GGUF via crispasr" and "Experimental, open to feedback"), through Vulkan. Experimental, not yet tested. The other pipelines run on the processor, several times slower. |
-| Mac with Apple silicon | transformers asks for the Apple GPU; the GGUF pipelines and fidelity ask for it too (not yet tested on a Mac). balanced, fast, faster and ChronosJAV run on the processor. |
+| Mac with Apple silicon | The GGUF pipelines (try these first) and transformers ask for the Apple GPU; fidelity asks for it too but is very slow on a Mac. balanced, fast, faster and ChronosJAV run on the processor. |
 | No graphics card | None: every pipeline runs on the processor, several times slower than on a graphics card. |
 
 ---
