@@ -285,10 +285,11 @@ APPLE_SILICON_CTRANSLATE2_TEXT = (  # T53
     "pass 1 in the Ensemble Mode tab (on the command line: --ensemble --pass1-pipeline cohere-crispasr); "
     "CrispASR runs it on the Apple GPU (Metal).")
 # 1.10.3 (#515, owner W750 A4; texts sheet item 15, W764, W772 D5, W773): fidelity's word-timing step uses a fix on
-# the Apple GPU (modules/mps_word_timing.py), not yet run on a Mac.
+# the Apple GPU (modules/mps_word_timing.py). 1.10.4 (#515, owner W854 2): a user's Mac test of 1.10.3 showed no
+# error but a 10-minute clip still running after almost an hour, so the line says fidelity is very slow on a Mac.
 APPLE_SILICON_FIDELITY_TEXT = (  # T52
-    "Fidelity asks PyTorch for the Apple GPU (Metal, through MPS). Its word timestamps use a fix that has not "
-    "been tested on a Mac yet; if fidelity fails, untick word timestamps or try a GGUF pipeline.")
+    "Fidelity is very slow on a Mac (a 10-minute clip can take over an hour). "
+    "Use a GGUF pipeline: Ensemble Mode tab, pass 1.")
 APPLE_SILICON_CHRONOSJAV_TEXT = (  # T51
     "ChronosJAV does not use the Apple GPU (Metal) in 1.10: its ASR model runs on the CPU (not "
     "accelerated), several times slower than on a GPU.")

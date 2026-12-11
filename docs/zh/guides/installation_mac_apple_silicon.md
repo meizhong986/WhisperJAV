@@ -4,7 +4,7 @@
 
 在 Apple silicon Mac 上，WhisperJAV 1.10 会自动为 **Apple GPU（Metal）** 制作安装：即 Apple 芯片内置的 GPU。部分处理管线使用它，其他的在 CPU 上运行（见[各处理管线在哪里运行](#4-where-each-pipeline-runs)）。Mac 没有类似 `.exe` 的安装程序；你需要用一个脚本从源码安装。
 
-项目中还没有人在 Mac 上运行过 WhisperJAV 1.10。标为"尚未在 Mac 上测试"的部分已经具备，应当可以工作，但我们无法检查。请告诉我们它在你的 Mac 上表现如何：https://github.com/meizhong986/WhisperJAV/issues
+项目中没有人有 Mac。一位用户在 Apple 芯片 Mac 上测试了 1.10.2 和 1.10.3（#515），结果见第 4 节。请告诉我们它在你的 Mac 上表现如何：https://github.com/meizhong986/WhisperJAV/issues
 
 ---
 
@@ -100,9 +100,9 @@ chmod +x installer/install_mac.sh
 
 | 处理管线 | 在 Apple silicon Mac 上 |
 |---|---|
-| **GGUF 处理管线**（parakeet、cohere、reazonspeech、kotoba、whisper-turbo、whisper-large、MOSS、haas、qwen3-asr），作为 Ensemble 的一轮 | 请求使用 Apple GPU（Metal），由 CrispASR 运行——**在 Mac 上请先试这些**；尚未在 Mac 上测试。在 GUI 中，在「专家模式」标签页把其中一个选为第一轮（默认是 Cohere-CrispASR）。它们生成日文字幕；要英文字幕时，请用 AI 翻译译成英文。 |
+| **GGUF 处理管线**（parakeet、cohere、reazonspeech、kotoba、whisper-turbo、whisper-large、MOSS、haas、qwen3-asr），作为 Ensemble 的一轮 | 请求使用 Apple GPU（Metal），由 CrispASR 运行——**在 Mac 上请先试这些**。一位用户用 1.10.3 在 Apple 芯片 Mac 上运行了全部九个（一段 10 分钟的片段）：qwen3-asr 用时约为其他管线的十倍，haas 最快。在 GUI 中，在「专家模式」标签页把其中一个选为第一轮（默认是 Cohere-CrispASR）。它们生成日文字幕；要英文字幕时，请用 AI 翻译译成英文。 |
 | **transformers** | Apple GPU（Metal）。要英文字幕时，请先生成日文字幕，再用 AI 翻译译成英文：使用默认模型（Kotoba-Whisper bilingual）时，transformers 处理管线无法使用 Direct to English。 |
-| **fidelity** | 向 PyTorch 请求使用 Apple GPU（Metal）；其单词时间戳使用了一项修正（1.10.3 新增），尚未在 Mac 上测试。如果失败，请取消勾选单词时间戳，或试用 GGUF 处理管线。 |
+| **fidelity** | 向 PyTorch 请求使用 Apple GPU（Metal）。**不建议在 Mac 上使用：非常慢。** 在一位用户用 1.10.3 的测试中，一段 10 分钟的片段运行了将近一小时仍未完成（每几秒语音需要一分钟或更久）；1.10.2 的 Apple GPU 错误没有出现。用 1.10.2 时，在 CPU 上运行和取消勾选单词时间戳的运行都在超过 4 小时后被停止。请改用 GGUF 处理管线。 |
 | **balanced、fast、faster** | CPU（不加速），慢好几倍：它们的引擎（CTranslate2）无法使用 Apple GPU |
 | **ChronosJAV**（Qwen3-ASR、anime-whisper） | 在 1.10 中为 CPU（不加速）：其 ASR 模型尚不使用 Apple GPU |
 | WhisperSeg 语音分割器 | CPU，所有安装中都是 |
@@ -164,7 +164,7 @@ git checkout v1.10.x      # 你想要的版本
 
 **处理很慢。** 在 Mac 上，大多数处理管线在 CPU 上运行（第 4 节）。要使用 Apple GPU，请使用 GGUF 处理管线（「专家模式」标签页，第一轮）或 transformers 处理管线。
 
-**fidelity 在 Apple GPU 上失败。** 取消勾选单词时间戳，或试用 GGUF 处理管线。
+**fidelity 非常慢。** 在 Mac 上，一段 10 分钟的片段可能需要一小时以上（第 4 节）。请改用 GGUF 处理管线。
 
 **GUI 无法打开。** 检查环境中 `python3 -c "import webview"` 是否成功；如果不成功，运行 `xcode-select --install` 后再次运行安装脚本。不用 GUI 也可以使用命令行。
 

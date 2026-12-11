@@ -4,7 +4,7 @@
 
 On an Apple silicon Mac, WhisperJAV 1.10 is installed for the **Apple GPU (Metal)** by itself: the GPU inside the Apple chip. Some pipelines use it, others run on the CPU (see [Where each pipeline runs](#4-where-each-pipeline-runs)). There is no `.exe`-style installer for the Mac; you install from the source code with one script.
 
-Nobody in the project has run WhisperJAV 1.10 on a Mac yet. The parts marked "not yet tested on a Mac" are there and should work, but we could not check them. Please tell us how it works for you: https://github.com/meizhong986/WhisperJAV/issues
+Nobody in the project has a Mac. A user tested 1.10.2 and 1.10.3 on an Apple silicon Mac (#515); section 4 says what they found. Please tell us how it works for you: https://github.com/meizhong986/WhisperJAV/issues
 
 ---
 
@@ -98,9 +98,9 @@ The install's accelerator is recorded in `whisperjav_stack.txt` in the environme
 
 | Pipeline | On an Apple silicon Mac |
 |---|---|
-| **The GGUF pipelines** (parakeet, cohere, reazonspeech, kotoba, whisper-turbo, whisper-large, MOSS, haas, qwen3-asr), as Ensemble passes | ask for the Apple GPU (Metal), run by CrispASR — **try these first on a Mac**; not yet tested on a Mac. In the GUI, choose one as pass 1 in the Ensemble Mode tab (Cohere-CrispASR is its default). They write Japanese subtitles; for English, translate them with AI translation. |
+| **The GGUF pipelines** (parakeet, cohere, reazonspeech, kotoba, whisper-turbo, whisper-large, MOSS, haas, qwen3-asr), as Ensemble passes | ask for the Apple GPU (Metal), run by CrispASR — **try these first on a Mac**. A user ran all nine on an Apple silicon Mac with 1.10.3 (a 10-minute clip): qwen3-asr took about ten times as long as the others, haas was the fastest. In the GUI, choose one as pass 1 in the Ensemble Mode tab (Cohere-CrispASR is its default). They write Japanese subtitles; for English, translate them with AI translation. |
 | **transformers** | the Apple GPU (Metal). For English subtitles, make Japanese subtitles first and translate them with AI translation: with its default model (Kotoba-Whisper bilingual), it cannot do Direct to English. |
-| **fidelity** | asks PyTorch for the Apple GPU (Metal); its word timestamps use a fix (new in 1.10.3) that has not been tested on a Mac yet. If it fails, untick word timestamps or try a GGUF pipeline. |
+| **fidelity** | asks PyTorch for the Apple GPU (Metal). **Not recommended on a Mac: very slow.** In a user's test with 1.10.3, a 10-minute clip was still running after almost an hour (a minute or more for each few seconds of speech); the Apple GPU error of 1.10.2 did not appear. With 1.10.2, runs on the CPU and runs with word timestamps unticked were stopped after more than 4 hours. Use a GGUF pipeline instead. |
 | **balanced, fast, faster** | the CPU (not accelerated), several times slower: their engine (CTranslate2) cannot use the Apple GPU |
 | **ChronosJAV** (Qwen3-ASR, anime-whisper) | the CPU (not accelerated) in 1.10: its ASR model does not use the Apple GPU yet |
 | WhisperSeg speech segmenter | the CPU, in every install |
@@ -160,7 +160,7 @@ A 1.9.x environment cannot be updated to 1.10: 1.10 needs Python 3.13. Make a ne
 
 **Slow processing.** Most pipelines run on the CPU on a Mac (section 4). For the Apple GPU, use a GGUF pipeline (Ensemble Mode tab, pass 1) or the transformers pipeline.
 
-**fidelity fails on the Apple GPU.** Untick word timestamps, or try a GGUF pipeline.
+**fidelity is very slow.** On a Mac, a 10-minute clip can take more than an hour (section 4). Use a GGUF pipeline instead.
 
 **The GUI does not open.** Check that `python3 -c "import webview"` works in the environment; if not, run `xcode-select --install` and the installer again. The command line works without the GUI.
 
