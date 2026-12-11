@@ -139,3 +139,37 @@ def test_the_header_reaches_the_client_through_the_provider_settings():
     provider.settings["additional_headers"] = opencode_headers()
     client = provider.GetTranslationClient(SettingsType({"instructions": "i"}))
     assert client.headers[providers.OPENCODE_SESSION_HEADER]
+
+
+# 1.10.4 corrections after the merge (owner W853): the Ensemble and Transcription tabs translate through
+# main.py --translate-provider and translate/service.py, which the pull request did not reach.
+
+def test_the_transcription_run_accepts_opencode():
+    """main.py's --translate-provider is a fixed list; without 'opencode' the run stops at argparse."""
+    from pathlib import Path
+    source = (Path(__file__).resolve().parents[1] / "whisperjav" / "main.py").read_text(encoding="utf-8")
+    block = source.split('"--translate-provider",')[1].split("help=")[0]
+    assert '"opencode"' in block and "opencode" in block.split("metavar=")[1]
+
+
+def test_translate_after_transcription_uses_the_keys_endpoint(monkeypatch, tmp_path):
+    """translate_with_config (main.py's translate step) finds the endpoint with the key, as translate/cli.py does."""
+    from whisperjav.translate import service
+    monkeypatch.setenv("WHISPERJAV_OPENCODE_ENDPOINT", "https://opencode.ai/zen/v1")
+    monkeypatch.setattr(providers, "missing_model_line_once", lambda *a, **k: None)
+    seen = {}
+
+    def fake_translate_subtitle(**kwargs):
+        seen.update(kwargs)
+        return None
+
+    monkeypatch.setattr(service, "translate_subtitle", fake_translate_subtitle)
+    srt = tmp_path / "a.ja.srt"
+    srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nこんにちは\n", encoding="utf-8")
+    try:
+        service.translate_with_config(input_path=str(srt), provider="opencode", api_key="K")
+    except Exception:  # noqa: BLE001 - only the config handed on is checked here
+        pass
+    config = seen["provider_config"]
+    assert config["endpoint"] == "/zen/v1/chat/completions"
+    assert config["additional_headers"][providers.OPENCODE_SESSION_HEADER]

@@ -16,6 +16,7 @@ WhisperJAV 可以使用 大语言模型将日语字幕翻译为其他语言。�
 | **OpenRouter** | 云端 | 是 | 可访问多种模型 |
 | **GLM** | 云端 | 是 | 适合中文相关任务 |
 | **Groq** | 云端 | 是 | 快速推理 |
+| **OpenCode** | 云端 | 是 | 多模型网关；一个密钥（`OPENCODE_API_KEY`）适用于 OpenCode 的两种套餐 |
 | **Custom** | 云端 | 视情况 | 任何 OpenAI 兼容端点 |
 
 ---

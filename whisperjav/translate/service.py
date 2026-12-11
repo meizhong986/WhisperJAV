@@ -326,6 +326,13 @@ def translate_with_config(
     else:
         resolved_api_key = _resolve_api_key(provider_config, api_key)
 
+    # OpenCode (#529): the endpoint a key may use (subscription or pay-as-you-go) is known only with the key, so it
+    # is found here, as translate/cli.py does for the AI SRT Translate tab. Not with --translate-endpoint.
+    if provider == 'opencode' and not endpoint:
+        from .providers import opencode_provider_config
+        provider_config = opencode_provider_config(resolved_api_key)
+        logger.info("OpenCode endpoint: %s%s", provider_config['server_address'], provider_config['endpoint'])
+
     # Resolve model
     resolved_model = _resolve_model(provider_config, model, settings)
 

@@ -328,6 +328,7 @@ WhisperJAV 接受扩展名为 .mp4、.mkv、.avi、.mov、.wmv、.flv、.webm、
 | **OpenRouter** | 支持多种模型的元路由器。 |
 | **GLM** | 智谱 AI。适合中文相关任务。 |
 | **Groq** | 快速推理云提供商。 |
+| **OpenCode** | OpenCode 多模型网关。套餐由密钥决定，WhisperJAV 自动选用对应地址。 |
 | **Custom** | 任何 OpenAI 兼容的端点。 |
 
 每个提供商会填充一个 **模型** 下拉菜单，列出可用模型。使用 **覆盖/自定义模型**（Override/Custom Model）指定不在列表中的模型 ID。

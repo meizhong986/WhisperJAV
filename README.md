@@ -257,7 +257,7 @@ whisperjav-translate -i subtitles.srt --provider ollama
 | **Ollama** | free, local | Recommended local option; auto-starts the server and picks a model for your VRAM |
 | DeepSeek | cheap | Good quality/price for this content |
 | Gemini | free tier | |
-| Claude / GPT / OpenRouter / GLM / Groq | paid API | |
+| Claude / GPT / OpenRouter / GLM / Groq / OpenCode | paid API | |
 
 Interrupted translations resume where they left off — just run the same command again.
 

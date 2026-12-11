@@ -322,6 +322,7 @@ Providers are grouped into **Local LLM** and **Cloud AI** in the dropdown.
 | **OpenRouter** | Meta-router supporting many models. |
 | **GLM** | Zhipu AI. Good for Chinese-related tasks. |
 | **Groq** | Fast inference cloud provider. |
+| **OpenCode** | OpenCode's gateway to many models. Your key decides the plan; WhisperJAV finds the matching address. |
 | **Custom** | Any OpenAI-compatible endpoint. |
 
 Each provider populates a **Model** dropdown with available models. Use **Override/Custom Model** to specify a model ID not in the list.

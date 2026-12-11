@@ -8692,6 +8692,8 @@ const TranslatorManager = {
         glm: ['glm-4.7-flash', 'glm-5.3-flash', 'glm-5.3'],
         // Groq shut down the Llama 3 and Mixtral models.
         groq: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+        // 1.10.4 (#529): OpenCode's default only; Test Connection adds the models the key can use.
+        opencode: ['deepseek-v4.1-flash'],
         custom: []
     },
 

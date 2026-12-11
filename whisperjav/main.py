@@ -889,8 +889,9 @@ def parse_arguments():
         # 'local' (llama-cpp) was removed in v1.10.0. It is still accepted so that typing
         # it gets the owner's error text and exit 1 (parse_arguments); the metavar keeps
         # it out of --help.
-        choices=["deepseek", "openrouter", "gemini", "claude", "gpt", "glm", "groq", "ollama", "local", "custom"],
-        metavar="{deepseek,openrouter,gemini,claude,gpt,glm,groq,ollama,custom}",
+        choices=["deepseek", "openrouter", "gemini", "claude", "gpt", "glm", "groq", "opencode", "ollama", "local",
+                 "custom"],
+        metavar="{deepseek,openrouter,gemini,claude,gpt,glm,groq,opencode,ollama,custom}",
         default="deepseek",
         help="Translation AI provider (default: deepseek). Use 'ollama' for local translation with Ollama. Use 'custom' with --translate-endpoint for any OpenAI-compatible API."
     )
