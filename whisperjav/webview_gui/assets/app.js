@@ -2179,7 +2179,8 @@ const EnsembleManager = {
             { value: 'haas-ja-v1.0-q8_0', label: 'Haas ja v1.0 (q8_0), ~0.9 GB VRAM' }
         ],
         'qwen3-asr-crispasr': [
-            { value: 'qwen3-asr-1.7b-f16', label: 'Qwen3-ASR 1.7B (f16), ~6.3 GB VRAM' }
+            { value: 'qwen3-asr-1.7b-f16', label: 'Qwen3-ASR 1.7B (f16), ~6.3 GB VRAM' },
+            { value: 'qwen3-asr-1.7b-ja-anime-q8_0', label: 'Qwen3-ASR 1.7B JA Anime-Galgame (q8_0), ~3.6 GB VRAM' }
         ]
     },
     // Each CrispASR pipeline's speech segmenter and sensitivity when a pass names none

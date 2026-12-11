@@ -79,7 +79,7 @@ How they differ from the two above:
 | GUI (under **Experimental, open to feedback**) | Command line | Models (default first) | What it is |
 |---|---|---|---|
 | **haas** | `haas-crispasr` | `haas-ja-v1.0-f16` (1,233 MB, ~1.6 GB of GPU memory), `haas-ja-v1.0-q8_0` (656 MB, ~0.9 GB) | third-intelligence's Haas-ja-v1.0, a Japanese model of the Parakeet kind |
-| **qwen3-asr** | `qwen3-asr-crispasr` | `qwen3-asr-1.7b-f16` (4,705 MB, ~6.3 GB of GPU memory) | Qwen3-ASR-1.7B, the model of ChronosJAV's Qwen3-ASR, here as a GGUF file run by CrispASR instead of PyTorch |
+| **qwen3-asr** | `qwen3-asr-crispasr` | `qwen3-asr-1.7b-f16` (4,705 MB, ~6.3 GB of GPU memory); new in 1.10.4: `qwen3-asr-1.7b-ja-anime-q8_0` (2,507 MB, ~3.6 GB) | Qwen3-ASR-1.7B, the model of ChronosJAV's Qwen3-ASR, here as a GGUF file run by CrispASR instead of PyTorch; the second file is jaykwok's fine-tune for anime and game (galgame) speech, ChronosJAV's "JA Anime-Galgame 1.7B" |
 
 Both take Parakeet-CrispASR's speech segmenter settings (TEN VAD, Aggressive, VAD groups up to 6 s), the settings they were tested with before they were added.
 

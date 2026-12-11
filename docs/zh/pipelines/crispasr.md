@@ -81,7 +81,7 @@ Parakeet-CrispASR 使用 Fidelity 处理管线的语音分割器设置，另加 
 | GUI（在 **实验性，欢迎反馈** 分组下） | 命令行 | 模型（第一个为默认） | 说明 |
 |---|---|---|---|
 | **haas** | `haas-crispasr` | `haas-ja-v1.0-f16`（1,233 MB，约需 1.6 GB 显存）、`haas-ja-v1.0-q8_0`（656 MB，约 0.9 GB） | third-intelligence 的 Haas-ja-v1.0，Parakeet 类型的日语模型 |
-| **qwen3-asr** | `qwen3-asr-crispasr` | `qwen3-asr-1.7b-f16`（4,705 MB，约需 6.3 GB 显存） | Qwen3-ASR-1.7B，即 ChronosJAV 的 Qwen3-ASR 所用的模型，这里是由 CrispASR 运行的 GGUF 文件，而不是通过 PyTorch |
+| **qwen3-asr** | `qwen3-asr-crispasr` | `qwen3-asr-1.7b-f16`（4,705 MB，约需 6.3 GB 显存）；1.10.4 新增：`qwen3-asr-1.7b-ja-anime-q8_0`（2,507 MB，约需 3.6 GB） | Qwen3-ASR-1.7B，即 ChronosJAV 的 Qwen3-ASR 所用的模型，这里是由 CrispASR 运行的 GGUF 文件，而不是通过 PyTorch；第二个文件是 jaykwok 针对动画和游戏（galgame）语音的微调模型，即 ChronosJAV 中的“JA Anime-Galgame 1.7B” |
 
 两者都使用 Parakeet-CrispASR 的语音分割器设置（TEN VAD、高灵敏、VAD 组最长 6 秒），也就是加入之前测试它们时所用的设置。
 

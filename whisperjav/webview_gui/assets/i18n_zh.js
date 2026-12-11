@@ -1003,6 +1003,7 @@ window.WJ_I18N_ZH = {
   "Qwen3-ASR-0.6B 4GB",
   "Qwen3-ASR-1.7B 8GB",
   "Qwen3-ASR 1.7B (f16), ~6.3 GB VRAM",
+  "Qwen3-ASR 1.7B JA Anime-Galgame (q8_0), ~3.6 GB VRAM",
   "Qwen3-ForcedAligner-0.6B (PyTorch)",
   "ReazonSpeech NeMo v2 (f16), ~1.5 GB VRAM",
   "ReazonSpeech NeMo v2 (q8_0), ~0.9 GB VRAM",

@@ -216,6 +216,18 @@ MODELS = {m.name: m for m in (
               "ac6c58f9cb0f2bb22290319cde01b0e25a2c1f1ee69aa2f1a9265f29a8bfc9d7",
               "Apache-2.0 (Qwen/Qwen3-ASR-1.7B)",
               vram_mib=6367),
+    # 1.10.4 (owner W857 2, W858): jaykwok's anime/galgame fine-tune of Qwen3-ASR-1.7B (the model ChronosJAV offers
+    # as "JA Anime-Galgame 1.7B"), as GGUF made by CrispASR's author with CrispASR's converter; the q8_0 file only
+    # (W858: not the q4_k). Size and SHA-256 equal Hugging Face's record; CrispASR 0.8.58 opens it as qwen3. GPU
+    # memory measured as for the Cohere Transcribe 2 rows (peak over the use before, model open and three calls, in
+    # a fresh process; CUDA build, RTX 3060) on 2026-12-11. Research note of 2026-12-11 (private record).
+    ModelFile("qwen3-asr-1.7b-ja-anime-q8_0", "Qwen3-ASR 1.7B JA Anime-Galgame (q8_0)", "qwen3",
+              "cstr/qwen3-asr-1.7b-ja-anime-GGUF", "qwen3-asr-1.7b-ja-anime-q8_0.gguf",
+              "1906c1f812b598d5e9dae091c79656d73b41ec28", 2_506_725_376,
+              "f173ceddb15b59177575a101491862bd362cd85f2e7a6bac811fbc53411596a1",
+              "Apache-2.0 per the GGUF card; the fine-tune (jaykwok/Qwen3-ASR-1.7B-JA-Anime-Galgame) says other: "
+              "its training data, litagin/Galgame_Speech_ASR_16kHz, is GPL-3.0; base Qwen/Qwen3-ASR-1.7B Apache-2.0",
+              vram_mib=3673),
 )}
 
 # The models each pipeline offers its users, and its default. 1.10.0: Cohere-CrispASR's default is v0.1 (W129 1);
@@ -236,7 +248,7 @@ PIPELINE_MODELS = {
     "moss-crispasr": ("moss-transcribe-diarize-0.9b-f16", "moss-transcribe-diarize-0.9b-q8_0"),
     # 1.10.2 (owner W574): only the files the GGUF model test tool ran; the largest is the default (as W400).
     "haas-crispasr": ("haas-ja-v1.0-f16", "haas-ja-v1.0-q8_0"),
-    "qwen3-asr-crispasr": ("qwen3-asr-1.7b-f16",),
+    "qwen3-asr-crispasr": ("qwen3-asr-1.7b-f16", "qwen3-asr-1.7b-ja-anime-q8_0"),   # 1.10.4: W858
 }
 PIPELINE_DEFAULT_MODEL = {
     "parakeet-crispasr": "parakeet-tdt-0.6b-ja",
