@@ -583,8 +583,13 @@ class TestWiring:
         assert main.metadata_run_id(started) == f"20261202T101401.482113-{os.getpid()}"
         args = argparse.Namespace(ensemble=True, pass1_pipeline="balanced", pass2_pipeline="parakeet-crispasr")
         assert main.save_metadata_supported(args)
-        assert not main.save_metadata_supported(argparse.Namespace(ensemble=True, pass1_pipeline="qwen",
+        # 1.10.4 (owner W842 INPUT1): a ChronosJAV (qwen) Ensemble pass writes metadata too; fidelity does not.
+        assert main.save_metadata_supported(argparse.Namespace(ensemble=True, pass1_pipeline="qwen",
+                                                               pass2_pipeline=None))
+        assert not main.save_metadata_supported(argparse.Namespace(ensemble=True, pass1_pipeline="fidelity",
                                                                    pass2_pipeline=None))
+        assert not main.save_metadata_supported(argparse.Namespace(ensemble=False, mode="qwen",
+                                                                   pass1_pipeline=None, pass2_pipeline=None))
         assert not main.save_metadata_supported(argparse.Namespace(ensemble=False, pass1_pipeline="parakeet-crispasr",
                                                                    pass2_pipeline=None))
         assert main.SAVE_METADATA_UNSUPPORTED == ("--save-metadata is not supported by any pipeline in this run. "

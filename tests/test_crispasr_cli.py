@@ -574,6 +574,9 @@ class TestThePassWorkerBuildsThem:
             "temp_dir": str(root / "pass1_worker_0"),
             "keep_temp_files": False,
             "save_metadata_json": True,          # --debug, carried in the worker's extra kwargs
+            # --save-metadata (1.10.4, owner W833; commit 8d33693a): off here, so no record and no run identifier
+            "metadata_output": False,
+            "run_id": None,
             "progress_display": None,
             "model_name": None,                  # the pipeline's default model
             "speech_segmenter": "whisperseg",    # as named
