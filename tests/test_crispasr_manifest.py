@@ -52,7 +52,9 @@ class TestModels:
         # 1.10.4 (owner W847, W849 2, W850): Cohere Transcribe 2 and its Nano in the Cohere pipeline; CrispASR 0.8.58
         # reported the family cohere_v2 on opening each file (2026-12-10). The family is checked per model
         # (crispasr/engine.py, crispasr/install.py), so one pipeline may offer models of two families.
-        second_family = {"cohere-transcribe-2": "cohere_v2", "cohere-transcribe-2-nano": "cohere_v2"}
+        # 1.10.4 (W857 1): their f16 files too, opened as cohere_v2 by CrispASR 0.8.58 (2026-12-11).
+        second_family = {name: "cohere_v2" for name in ("cohere-transcribe-2", "cohere-transcribe-2-f16",
+                                                        "cohere-transcribe-2-nano", "cohere-transcribe-2-nano-f16")}
         assert set(PIPELINE_MODELS) == set(backends)
         for pipeline, names in PIPELINE_MODELS.items():
             assert names, pipeline
@@ -97,7 +99,8 @@ class TestModels:
         assert PIPELINE_MODELS == {
             "parakeet-crispasr": ("parakeet-tdt-0.6b-ja", "parakeet-tdt-0.6b-ja-f16"),
             "cohere-crispasr": ("cohere-asr-ja-v0.1", "cohere-asr-ja-v0.1-f16", "cohere-asr-ja", "cohere-asr-ja-f16",
-                                "cohere-transcribe-2", "cohere-transcribe-2-nano"),
+                                "cohere-transcribe-2", "cohere-transcribe-2-f16", "cohere-transcribe-2-nano",
+                                "cohere-transcribe-2-nano-f16"),
             "reazonspeech-crispasr": ("reazonspeech-nemo-v2-f16", "reazonspeech-nemo-v2-q8_0"),
             "kotoba-crispasr": ("kotoba-whisper-v2.0-f16", "kotoba-whisper-v2.0-q5_0"),
             "whisper-turbo-crispasr": ("whisper-large-v3-turbo-f16", "whisper-large-v3-turbo-q8_0"),

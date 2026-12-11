@@ -48,7 +48,7 @@ Parakeet-CrispASR asks CrispASR to use the NVIDIA GPU (CUDA) (CrispASR 0.8.53+cu
 | | Parakeet-CrispASR | Cohere-CrispASR |
 |---|---|---|
 | **GUI 中的名称** | **parakeet**（在 **GGUF via crispasr** 分组下） | **cohere**（在 **GGUF via crispasr** 分组下） |
-| **模型** | `parakeet-tdt-0.6b-ja`（默认，674 MB）或 `parakeet-tdt-0.6b-ja-f16`（1,247 MB） | `cohere-asr-ja-v0.1`（默认）或 `cohere-asr-ja`（各 2,424 MB）；以及它们的完整大小文件 `cohere-asr-ja-v0.1-f16`、`cohere-asr-ja-f16`（各 4,137 MB）。1.10.4 新增：`cohere-transcribe-2`（2,314 MB）和 `cohere-transcribe-2-nano`（504 MB），Cohere 较新的通用模型（不是日语微调模型）；欢迎反馈 |
+| **模型** | `parakeet-tdt-0.6b-ja`（默认，674 MB）或 `parakeet-tdt-0.6b-ja-f16`（1,247 MB） | `cohere-asr-ja-v0.1`（默认）或 `cohere-asr-ja`（各 2,424 MB）；以及它们的完整大小文件 `cohere-asr-ja-v0.1-f16`、`cohere-asr-ja-f16`（各 4,137 MB）。1.10.4 新增：`cohere-transcribe-2`（2,314 MB）和 `cohere-transcribe-2-nano`（504 MB），Cohere 较新的通用模型（不是日语微调模型），以及它们的完整大小文件 `cohere-transcribe-2-f16`（4,305 MB）、`cohere-transcribe-2-nano-f16`（919 MB）；欢迎反馈 |
 | **默认语音分割器** | TEN VAD | FireRedVAD |
 | **默认灵敏度** | Aggressive | Balanced |
 | **VAD 组最长** | 6 秒，任何灵敏度下都一样 | 3 秒 |

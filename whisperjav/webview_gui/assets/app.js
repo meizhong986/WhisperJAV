@@ -2147,7 +2147,9 @@ const EnsembleManager = {
             { value: 'cohere-asr-ja', label: 'Cohere ASR ja (q8_0), ~2.5 GB VRAM' },
             { value: 'cohere-asr-ja-f16', label: 'Cohere ASR ja (f16), ~4.1 GB VRAM' },
             { value: 'cohere-transcribe-2', label: 'Cohere Transcribe 2 (q8_0), ~2.9 GB VRAM' },
-            { value: 'cohere-transcribe-2-nano', label: 'Cohere Transcribe 2 Nano (q8_0), ~1.1 GB VRAM' }
+            { value: 'cohere-transcribe-2-f16', label: 'Cohere Transcribe 2 (f16), ~4.4 GB VRAM' },
+            { value: 'cohere-transcribe-2-nano', label: 'Cohere Transcribe 2 Nano (q8_0), ~1.1 GB VRAM' },
+            { value: 'cohere-transcribe-2-nano-f16', label: 'Cohere Transcribe 2 Nano (f16), ~1.1 GB VRAM' }
         ],
         'reazonspeech-crispasr': [
             { value: 'reazonspeech-nemo-v2-f16', label: 'ReazonSpeech NeMo v2 (f16), ~1.5 GB VRAM' },

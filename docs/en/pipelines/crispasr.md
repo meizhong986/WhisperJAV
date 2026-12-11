@@ -46,7 +46,7 @@ With the Vulkan build: "Parakeet-CrispASR asks CrispASR's Vulkan build to use th
 | | Parakeet-CrispASR | Cohere-CrispASR |
 |---|---|---|
 | **Name in the GUI** | **parakeet** (under **GGUF via crispasr**) | **cohere** (under **GGUF via crispasr**) |
-| **Model** | `parakeet-tdt-0.6b-ja` (default, 674 MB) or `parakeet-tdt-0.6b-ja-f16` (1,247 MB) | `cohere-asr-ja-v0.1` (default) or `cohere-asr-ja` (2,424 MB each); their full-size files `cohere-asr-ja-v0.1-f16` and `cohere-asr-ja-f16` (4,137 MB each). New in 1.10.4: `cohere-transcribe-2` (2,314 MB) and `cohere-transcribe-2-nano` (504 MB), Cohere's newer general models (not Japanese fine-tunes); feedback is welcome |
+| **Model** | `parakeet-tdt-0.6b-ja` (default, 674 MB) or `parakeet-tdt-0.6b-ja-f16` (1,247 MB) | `cohere-asr-ja-v0.1` (default) or `cohere-asr-ja` (2,424 MB each); their full-size files `cohere-asr-ja-v0.1-f16` and `cohere-asr-ja-f16` (4,137 MB each). New in 1.10.4: `cohere-transcribe-2` (2,314 MB) and `cohere-transcribe-2-nano` (504 MB), Cohere's newer general models (not Japanese fine-tunes), and their full-size files `cohere-transcribe-2-f16` (4,305 MB) and `cohere-transcribe-2-nano-f16` (919 MB); feedback is welcome |
 | **Default speech segmenter** | TEN VAD | FireRedVAD |
 | **Default sensitivity** | Aggressive | Balanced |
 | **Longest VAD group** | 6 s, at every sensitivity | 3 s |
