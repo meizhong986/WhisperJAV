@@ -84,6 +84,23 @@ MODELS = {m.name: m for m in (
               "c38929d242ef8cff014d13ad298dfe4c1364a0f2617d79168101cc20cd52ea71",
               "Apache-2.0 per the GGUF repository; the fine-tune (efwkjn/cohere-asr-ja) declares none",
               vram_mib=4179),
+    # 1.10.4 (owner W847, W849 2, W850): Cohere Transcribe 2 and Transcribe 2 Nano, Cohere's general models for 14
+    # languages with Japanese (not Japanese fine-tunes), as model choices of Cohere-CrispASR. CrispASR 0.8.57 and
+    # later open them as the cohere_v2 family. Offered without a measurement on the owner's word; the GPU memory is
+    # the card's use with the model open and three calls made over its use before, through CrispASR 0.8.58 (CUDA
+    # build, RTX 3060) on 2026-12-10.
+    ModelFile("cohere-transcribe-2", "Cohere Transcribe 2 (q8_0)", "cohere_v2",
+              "cstr/cohere-transcribe-2.0-GGUF", "cohere-transcribe-2-q8_0.gguf",
+              "22225efed010d41d55c7b6e188111088fab07be4", 2_313_732_064,
+              "4f9e7fa9b5af1f4f993d6984f2218ffa38502a8578dc821f99aecefbea561820",
+              "Apache-2.0 (CohereLabs/cohere-transcribe-2.0)",
+              vram_mib=2942),
+    ModelFile("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano (q8_0)", "cohere_v2",
+              "cstr/cohere-transcribe-2.0-nano-GGUF", "cohere-transcribe-2-nano-q8_0.gguf",
+              "e6ea048e799a67d0d41085ccb48d72f34a6aaecb", 504_498_240,
+              "190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037",
+              "Apache-2.0 (CohereLabs/cohere-transcribe-2.0-nano)",
+              vram_mib=1040),
     # 1.10.1 (W397, W401): the models of the five new pipelines. ReazonSpeech is a NeMo transducer, which
     # CrispASR opens as the parakeet family. The Whisper files are whisper.cpp files (.bin); "f16" is the
     # repository's full-size file.
@@ -192,7 +209,8 @@ MODELS = {m.name: m for m in (
 # is the menu's.
 PIPELINE_MODELS = {
     "parakeet-crispasr": ("parakeet-tdt-0.6b-ja", "parakeet-tdt-0.6b-ja-f16"),
-    "cohere-crispasr": ("cohere-asr-ja-v0.1", "cohere-asr-ja-v0.1-f16", "cohere-asr-ja", "cohere-asr-ja-f16"),
+    "cohere-crispasr": ("cohere-asr-ja-v0.1", "cohere-asr-ja-v0.1-f16", "cohere-asr-ja", "cohere-asr-ja-f16",
+                        "cohere-transcribe-2", "cohere-transcribe-2-nano"),
     "reazonspeech-crispasr": ("reazonspeech-nemo-v2-f16", "reazonspeech-nemo-v2-q8_0"),
     "kotoba-crispasr": ("kotoba-whisper-v2.0-f16", "kotoba-whisper-v2.0-q5_0"),
     "whisper-turbo-crispasr": ("whisper-large-v3-turbo-f16", "whisper-large-v3-turbo-q8_0"),

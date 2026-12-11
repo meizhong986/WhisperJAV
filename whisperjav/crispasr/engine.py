@@ -36,7 +36,9 @@ MIN_NEW_TOKENS = 32
 # CRISPASR_SESSION_CHUNK_SECONDS (at least 5); no cutting with CRISPASR_SESSION_AUTOCHUNK=0, nor for the backends
 # that cut their audio themselves.
 SESSION_PIECE_SECONDS = 30
-_SELF_CHUNKING = ("parakeet", "reazonspeech", "index-echo")
+# cohere_v2 (Cohere Transcribe 2, 1.10.4): the session leaves long audio to the model's own cutting, pieces of at
+# most 35 s ending at a quiet point (CrispASR docs/architecture.md, cohere_v2, at v0.8.58).
+_SELF_CHUNKING = ("parakeet", "reazonspeech", "index-echo", "cohere_v2")
 # The first CrispASR that applies sampling and beam size to MOSS's decoder (#564); older builds accept the calls and
 # ignore them (owner W505 3: a line says so).
 DECODING_SINCE = (0, 8, 50)
