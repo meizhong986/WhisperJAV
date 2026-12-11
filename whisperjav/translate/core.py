@@ -754,6 +754,11 @@ def translate_subtitle(
             opt_kwargs['max_completion_tokens'] = provider_config['max_completion_tokens']
         if 'supports_streaming' in provider_config:
             opt_kwargs['supports_streaming'] = provider_config['supports_streaming']
+        # Extra request headers a server requires. PySubtrans's CustomClient reads
+        # 'additional_headers' and merges it into every request; OpenCode needs its
+        # routing header there, or the gateway answers 400 MissingSessionID.
+        if 'additional_headers' in provider_config:
+            opt_kwargs['additional_headers'] = provider_config['additional_headers']
 
         # Merge provider-specific options
         if provider_options:
@@ -839,6 +844,21 @@ def translate_subtitle(
             msg = getattr(provider, 'validation_message', 'Invalid provider settings')
             print(f"[TRANSLATE] ERROR: Provider validation failed: {msg}", file=sys.stderr)
             return None
+
+        # Extra request headers a server requires (OpenCode's routing header). PySubtrans's
+        # CustomServerProvider rebuilds its settings from a fixed list, so a header handed to
+        # it at construction is dropped; GetTranslationClient, however, merges the settings it
+        # is called with, and CustomClient reads 'additional_headers' from them. Putting the
+        # headers on the provider's own settings is therefore what makes them reach the wire.
+        _extra_headers = provider_config.get('additional_headers')
+        if _extra_headers and hasattr(provider, 'settings'):
+            try:
+                provider.settings['additional_headers'] = dict(_extra_headers)
+                print(f"[TRANSLATE]   Extra request headers: {', '.join(sorted(_extra_headers))}",
+                      file=sys.stderr)
+            except Exception as header_err:  # noqa: BLE001 - never stop a run over this
+                print(f"[TRANSLATE]   WARNING: could not set extra request headers: {header_err}",
+                      file=sys.stderr)
         print(f"[TRANSLATE]   Provider initialized and validated", file=sys.stderr)
 
         # Log provider internals for debugging (if available)

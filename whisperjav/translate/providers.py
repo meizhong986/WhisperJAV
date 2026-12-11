@@ -2,6 +2,8 @@
 Provider configurations for translation services.
 """
 
+import os
+
 PROVIDER_CONFIGS = {
     'deepseek': {
         'pysubtrans_name': 'DeepSeek',
@@ -85,6 +87,103 @@ PROVIDER_CONFIGS = {
     }
 }
 
+# ── OpenCode ─────────────────────────────────────────────────────────────────
+# opencode.ai is an OpenAI-compatible gateway with one catch: its chat path requires a
+# per-request routing header, 'x-opencode-session'. Without it the answer is
+# 400 {"type":"error","error":{"type":"MissingSessionID", ...}}, and no CLI option can set
+# a request header -- so the gateway is unreachable through --provider custom. The header is
+# attached here instead, which is also how DeepSeek Harness wires the same gateway (pi-ai
+# providers/opencode-headers.js: withOpenCodeSessionHeader).
+#
+# One key covers two plans, and the gateway decides server-side which one it may use: a
+# subscription key on the pay-as-you-go endpoint is answered "402 Insufficient balance ...
+# OpenCode Go covers only requests to the OpenCode Go provider". So the endpoint is probed
+# once per run and the answer kept, rather than asking for a plan the key already determines.
+OPENCODE_SESSION_HEADER = 'x-opencode-session'
+OPENCODE_DEFAULT_MODEL = 'deepseek-v4.1-flash'
+# Probing costs one 1-token request; the same answer is reused for the whole run.
+OPENCODE_ENDPOINTS = ('https://opencode.ai/zen/go/v1', 'https://opencode.ai/zen/v1')
+
+
+def opencode_session_id() -> str:
+    """The routing header's value. It is not a credential: the gateway routes on it only."""
+    return os.getenv('WHISPERJAV_OPENCODE_SESSION') or 'whisperjav-translate'
+
+
+def _user_agent_header() -> dict:
+    """The User-Agent a probe sends; kept local so the probe does not depend on file order."""
+    try:
+        from whisperjav.__version__ import __version__
+        return {'User-Agent': f'WhisperJAV/{__version__}'}
+    except Exception:  # noqa: BLE001 - a missing version must not stop a run
+        return {'User-Agent': 'WhisperJAV'}
+
+
+def opencode_headers(key: str | None = None) -> dict:
+    """Every OpenCode request carries the routing header, and the key when there is one."""
+    headers = {OPENCODE_SESSION_HEADER: opencode_session_id()}
+    if key:
+        headers['Authorization'] = f'Bearer {key}'
+    return headers
+
+
+def opencode_endpoint(key: str | None = None, timeout: float = 20.0) -> str:
+    """The endpoint `key` can use, without its '/chat/completions'.
+
+    WHISPERJAV_OPENCODE_ENDPOINT overrides the probe. Without a key the first endpoint is
+    returned and the caller is expected to report the missing key.
+    """
+    override = os.getenv('WHISPERJAV_OPENCODE_ENDPOINT')
+    if override:
+        return override.rstrip('/')
+    if not key:
+        return OPENCODE_ENDPOINTS[0]
+
+    import json
+    import urllib.error
+    import urllib.request
+
+    for base in OPENCODE_ENDPOINTS:
+        body = json.dumps({
+            'model': OPENCODE_DEFAULT_MODEL,
+            'messages': [{'role': 'user', 'content': 'ping'}],
+            'max_tokens': 1,
+        }).encode('utf-8')
+        headers = {'Content-Type': 'application/json', **_user_agent_header(),
+                   **opencode_headers(key)}
+        try:
+            request = urllib.request.Request(f'{base}/chat/completions', data=body,
+                                             headers=headers, method='POST')
+            with urllib.request.urlopen(request, timeout=timeout):
+                return base
+        except urllib.error.HTTPError as error:
+            # 401/402/403: this key has no cover here, so try the other endpoint. Any other
+            # status means the endpoint did answer for this key.
+            if error.code not in (401, 402, 403):
+                return base
+        except Exception:  # noqa: BLE001 - no network: the first endpoint is as good a guess
+            continue
+    return OPENCODE_ENDPOINTS[0]
+
+
+def opencode_provider_config(key: str | None = None) -> dict:
+    """The provider entry for the endpoint `key` resolves to."""
+    base = opencode_endpoint(key)
+    return {
+        'pysubtrans_name': 'Custom Server',  # Custom Server avoids Responses API misrouting (#178)
+        'model': OPENCODE_DEFAULT_MODEL,
+        'env_var': 'OPENCODE_API_KEY',
+        'server_address': 'https://opencode.ai',
+        'endpoint': base.replace('https://opencode.ai', '') + '/chat/completions',
+        'supports_conversation': True,
+        'supports_system_messages': True,
+        'supports_streaming': True,
+        'additional_headers': opencode_headers(),
+    }
+
+
+PROVIDER_CONFIGS['opencode'] = opencode_provider_config()
+
 # Every entry carries the name the user types after --translate-provider.
 # 'pysubtrans_name' cannot serve that purpose: it is the name of PySubtrans's
 # client class, and ollama, glm, groq and custom all use 'Custom Server'.
@@ -98,6 +197,7 @@ for _provider_key, _provider_config in PROVIDER_CONFIGS.items():
 PROVIDER_NAMES = {
     'deepseek': 'DeepSeek', 'openrouter': 'OpenRouter', 'gemini': 'Gemini', 'claude': 'Claude', 'gpt': 'GPT',
     'glm': 'GLM (Zhipu AI)', 'groq': 'Groq', 'ollama': 'Ollama', 'custom': 'Custom (OpenAI-compatible)',
+    'opencode': 'OpenCode',
 }
 
 
@@ -139,6 +239,10 @@ def key_check_request(provider: str, key: str):
         base = config['server_address'].rstrip('/') + endpoint.rsplit('/chat/completions', 1)[0]
     if not base:
         return OPENAI_MODELS_URL, {'Authorization': f'Bearer {key}', **agent}
+    if provider == 'opencode':
+        # The models list answers without the routing header, but sending it costs nothing
+        # and keeps one rule for this gateway.
+        return f"{base.rstrip('/')}/models", {**opencode_headers(key), **agent}
     return f"{base.rstrip('/')}/models", {'Authorization': f'Bearer {key}', **agent}
 
 
