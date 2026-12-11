@@ -184,6 +184,25 @@ class TestLibraries:
         assert "Unexpected short speech segment" not in err and "Too long input" in err
         assert logging.getLogger("fireredvad").level == logging.NOTSET   # the logger is not silenced
 
+    def test_the_hugging_face_token_line_is_filtered_other_hub_warnings_show(self, capsys, clean_logging):
+        """#530: the server's X-HF-Warning text, as huggingface_hub 1.33 logs it (seen on a request without a token)."""
+        root = logging.getLogger()
+        root.handlers[:] = []
+        wj_logger.quiet_library_loggers(debug=False)
+        hub = logging.getLogger("huggingface_hub.utils._http")
+        hub.warning("Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to "
+                    "enable higher rate limits and faster downloads.")
+        hub.warning("Some other warning from the Hub")
+        err = capsys.readouterr().err
+        assert "unauthenticated requests" not in err and "Some other warning from the Hub" in err
+
+    def test_balanceds_worker_quiets_the_library_lines(self):
+        """#530: balanced loads its model in a spawned worker (asr_worker_proxy), which installs the list too."""
+        source = (REPO / "whisperjav" / "modules" / "asr_worker_proxy.py").read_text(encoding="utf-8")
+        worker = source.split("def _asr_worker_main")[1].split("\ndef ")[0]
+        assert "quiet_library_loggers(" in worker
+        assert worker.index("setup_logger(") < worker.index("quiet_library_loggers(")
+
     def test_with_debug_every_line_shows(self, clean_logging):
         wj_logger.quiet_library_loggers(debug=False)
         wj_logger.quiet_library_loggers(debug=True)

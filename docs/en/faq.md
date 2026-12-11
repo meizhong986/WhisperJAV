@@ -215,6 +215,10 @@ WhisperJAV downloads models on first use and caches them on disk. The cache loca
 
 A typical WhisperJAV install ends up with **5-15 GB** in HuggingFace + Whisper caches after a few sessions, depending on which models you've used.
 
+### "You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN..."
+
+This line comes from Hugging Face's server: it sends it when WhisperJAV checks or downloads a model without a Hugging Face token. It is harmless: WhisperJAV's models are public and need no token. A free token only raises Hugging Face's download limits; to use one, set the environment variable `HF_TOKEN`. From 1.10.4 the line is shown only with `--debug`.
+
 ### How do I move the cache to a different drive?
 
 Set the relevant environment variable **before** launching WhisperJAV. Each library reads its own variable:

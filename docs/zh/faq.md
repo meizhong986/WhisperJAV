@@ -122,6 +122,10 @@
 
 详情请参阅[升级指南](UPGRADE.md)。
 
+### "You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN..."
+
+这行提示来自 Hugging Face 的服务器：WhisperJAV 在没有 Hugging Face 令牌的情况下检查或下载模型时，服务器会发出它。它没有害处：WhisperJAV 的模型都是公开的，不需要令牌。免费令牌只会提高 Hugging Face 的下载限额；如需使用，请设置环境变量 `HF_TOKEN`。从 1.10.4 起，这行提示只在使用 `--debug` 时显示。
+
 ---
 
 ## Cohere-Transcribe（尚未提供）

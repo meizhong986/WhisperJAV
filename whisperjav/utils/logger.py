@@ -86,7 +86,12 @@ class _KnownLinesFilter(logging.Filter):
 #   Qwen3-ASR's generation settings give ('temperature' without sampling), so the same warning for other flags shows.
 # - FireRedVAD's "Unexpected short speech segment" (11 in his log of 2026-11-03), not its other warnings such as
 #   "Too long input, split every N frames".
+# - 1.10.4 (#530): the Hugging Face server's "Warning: You are sending unauthenticated requests to the HF Hub ..." on
+#   a model check or download without a token (sent in the X-HF-Warning header; huggingface_hub logs it once per
+#   process). Public models need no token (the one gated model, Cohere-Transcribe in transformers, has its own
+#   message: generators/cohere.py); the line shows with --debug.
 _KNOWN_LIBRARY_LINES = {
+    "huggingface_hub.utils._http": ("Warning: You are sending unauthenticated requests to the HF Hub",),
     "torch.distributed.elastic.multiprocessing.redirects": ("NOTE: Redirects are currently not supported",),
     "transformers.modeling_rope_utils": ("Unrecognized keys in `rope_parameters`",),
     "transformers.generation.configuration_utils": (

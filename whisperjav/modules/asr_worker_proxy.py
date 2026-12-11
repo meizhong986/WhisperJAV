@@ -79,8 +79,11 @@ def _asr_worker_main(conn, payload: Dict[str, Any]) -> None:  # pragma: no cover
         patch_hf_hub_downloads()
     except Exception:  # noqa: BLE001 - resilience patch is best-effort
         pass
-    from whisperjav.utils.logger import setup_logger
+    from whisperjav.utils.logger import quiet_library_loggers, setup_logger
     setup_logger("whisperjav", payload.get("log_level") or "INFO")
+    # As the ensemble pass worker does (owner W509, console item 4): the known harmless library lines, such as the
+    # Hugging Face token warning of #530 when balanced's worker checks its model, stay off the console without --debug.
+    quiet_library_loggers(debug=(payload.get("log_level") or "INFO").upper() == "DEBUG")
     from whisperjav.utils.parameter_tracer import NullTracer, create_tracer
     trace_path = payload.get("trace_file_path")
     tracer = create_tracer(trace_path, append=True) if trace_path else NullTracer()
