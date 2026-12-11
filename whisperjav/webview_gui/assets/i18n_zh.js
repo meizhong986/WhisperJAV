@@ -988,6 +988,7 @@ window.WJ_I18N_ZH = {
   "Medium",
   "NeMo VAD",
   "Ollama",
+  "OpenCode",
   "OpenRouter",
   "PATCH",
   "Parakeet TDT 0.6B ja (f16), ~1.5 GB VRAM",
