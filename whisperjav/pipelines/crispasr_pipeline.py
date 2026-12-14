@@ -28,7 +28,7 @@ per-model table (ENGINE); everything else is here (route B design, sections 3-4)
      three filters (nonverbal, nonlinguistic, scene overlap; W129 6), and fidelity's artifacts file; MOSS-CrispASR
      the duplicate merge, the three filters and its interjection rules (W505 2 b-d; before it the three filters
      only, W421 i3). Cohere-CrispASR's text is cleaned before the aligner (ChronosJAV's text cleaner);
-     <name>.ja.whisperjav.srt.
+     <name>.whisperjav.ja.srt.
 
 Times: Parakeet's token times (W93 c5, W116); Cohere's from the aligner's character times, or the VAD group
 edges where there are none (design note docs/plans/design/2026-10-28-chronosjav-timing-c3-c1.md, section 6).
@@ -63,6 +63,7 @@ from whisperjav.crispasr.pass_settings import (NO_SEGMENTER, SegmenterSettings, 
                                                scene_min_s_for, segmenter_settings)
 from whisperjav.pipelines.base_pipeline import BasePipeline
 from whisperjav.utils.logger import logger
+from whisperjav.utils.output_naming import transcription_name
 
 # --save-metadata (1.10.4; owner W833, W834; design docs/plans/design/2026-11-29-metadata-output-assessment.md): one
 # record per media file and pass, <name>.<code>.pass<N>.metadata.json beside the pass's subtitle file. Texts: the
@@ -434,7 +435,7 @@ class CrispASRPipeline(BasePipeline):
         stats, count = self._postprocess(stitched, count_raw, basename)
 
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        final_srt = self.output_dir / f"{basename}.{self.lang_code}.whisperjav.srt"
+        final_srt = self.output_dir / transcription_name(basename, self.lang_code)
         if count > 0:
             shutil.copy2(stitched, final_srt)
         else:
