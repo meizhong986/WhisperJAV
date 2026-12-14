@@ -1,4 +1,4 @@
-- This release builds on 1.10.3. Please read that release note first if you're coming directly to 1.10.4 from 1.10.2 or earlier.
+- This release builds on 1.10.3. Please read that release note first if you're coming directly to 1.10.4.
 - If you're coming from 1.9.x or earlier: do not upgrade. Do a complete, fresh install.
 
 如果您使用的是 1.9.x 或更早版本，请勿执行升级；而应进行全新的完整安装。
