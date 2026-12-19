@@ -464,7 +464,7 @@ def main(argv=None) -> int:
 
     audio, sr = _read_audio(args.audio)
     chunk = int(args.chunk_seconds * sr)
-    total_chunks = max(1, len(audio) // chunk)
+    total_chunks = (len(audio) + chunk - 1) // chunk  # Include the final partial chunk.
     n = min(args.iterations, total_chunks)
     _log(f"Problem audio: {args.audio.name} ({len(audio) / sr:.1f}s) "
          f"-> {n} chunk(s) of {args.chunk_seconds:.0f}s\n")
@@ -528,8 +528,10 @@ def main(argv=None) -> int:
             _log("\nThe reference clip stopped transcribing correctly from the "
                  "already-loaded instance.\nContinuing a little further to show "
                  "whether it recovers...")
-            if i + 3 < n:
-                n = i + 4
+
+        # Allow up to three more chunks to check for recovery.
+        if degraded_at is not None and i >= degraded_at + 3:
+            break
 
     try:
         args.out.parent.mkdir(parents=True, exist_ok=True)
