@@ -649,7 +649,7 @@ tqdm==4.70.0
     #   stable-ts
     #   transformers
     #   whisperjav
-transformers==5.20.1
+transformers==5.25.0
     # via
     #   qwen-asr
     #   whisperjav
