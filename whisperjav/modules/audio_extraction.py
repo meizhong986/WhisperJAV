@@ -92,7 +92,21 @@ class AudioExtractor:
             self.last_integrity = None
             probe = (IntegrityProbe(self._find_ffprobe(), input_file)
                      if self.check_integrity else None)
-            result = self._run_ffmpeg(cmd)
+            try:
+                result = self._run_ffmpeg(cmd)
+            except subprocess.CalledProcessError:
+                # 2026-12-21: a file with corrupted AAC packets makes FFmpeg's native
+                # AAC decoder emit a wild channel layout (e.g. 46 channels), which
+                # aborts aresample ("there is not enough information to do it") and
+                # fails the whole extraction. Apple's AudioToolbox decoder (aac_at,
+                # macOS only) conceals the damaged frames and decodes cleanly, so
+                # retry once with it when the input audio is AAC.
+                retry_cmd = self._aac_toolbox_retry_cmd(cmd, input_file)
+                if retry_cmd is None:
+                    raise
+                logger.warning("FFmpeg audio extraction failed (possibly corrupted AAC); "
+                               "retrying with the system AAC decoder (aac_at)")
+                result = self._run_ffmpeg(retry_cmd)
             elapsed = time.monotonic() - started
 
             # Get duration. Never by decoding the extracted file again: ffprobe
@@ -116,6 +130,35 @@ class AudioExtractor:
         except subprocess.CalledProcessError as e:
             logger.error(f"FFmpeg error: {e.stderr}")
             raise RuntimeError(f"Failed to extract audio: {e.stderr}")
+
+    def _aac_toolbox_retry_cmd(self, cmd, input_file) -> Optional[list]:
+        """Build an extraction command that forces FFmpeg's aac_at input decoder.
+
+        Returns None unless the input's first audio stream is AAC and this FFmpeg
+        build has the AudioToolbox decoder (aac_at, macOS only).
+        """
+        if "-c:a" in cmd or "-i" not in cmd:
+            return None
+        try:
+            ffprobe = self._find_ffprobe()
+            if not ffprobe:
+                return None
+            probe = subprocess.run(
+                [ffprobe, "-v", "error", "-select_streams", "a:0",
+                 "-show_entries", "stream=codec_name", "-of", "default=nw=1:nk=1",
+                 str(input_file)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+            if probe.stdout.strip().lower() != "aac":
+                return None
+            decoders = subprocess.run(
+                [self.ffmpeg_path, "-hide_banner", "-decoders"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+            if " aac_at " not in (decoders.stdout or ""):
+                return None
+        except (OSError, subprocess.SubprocessError):
+            return None
+        i = cmd.index("-i")
+        return cmd[:i] + ["-c:a", "aac_at"] + cmd[i:]
 
     @staticmethod
     def _run_ffmpeg(cmd):
