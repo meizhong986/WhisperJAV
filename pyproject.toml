@@ -145,29 +145,30 @@ torch = [
 # platforms.
 # 1.10.4: 0.8.55 -> 0.8.58, the newest release, which runs Cohere Transcribe 2 (owner W849 1, W850);
 # the same builds for the same platforms.
+# 1.10.5: 0.8.58 -> 0.8.60, fixes Cohere native timestamp missing first Chinese character (#539).
 cu130 = [
     "torch==2.11.0",
     "torchaudio==2.11.0",
-    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.58/crispasr-0.8.58%2Bcuda-py3-none-win_amd64.whl#sha256=b1967de21cb3df99a4a63bf177805adef8d555baff8ee9e6c75200e2219a0212 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
-    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.58/crispasr-0.8.58%2Bcuda-py3-none-manylinux_2_35_x86_64.whl#sha256=f33ecf90d819f7a5ed58f11a7d2ebb4946a8befde26dd0158d026b5c9486a855 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "crispasr==0.8.58 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/crispasr-0.8.60%2Bcuda-py3-none-win_amd64.whl#sha256=5996a412afb0b06809992eff4b0198f1bc3baa9ff241c19f6fb10b72dd1d9c4d ; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/crispasr-0.8.60%2Bcuda-py3-none-manylinux_2_35_x86_64.whl#sha256=8ac3d37c928c786b0705bd312ca61c2c23d8ca02c1a416beae9d3f126100d0f2 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "crispasr==0.8.60 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
 cu128 = [
     "torch==2.11.0",
     "torchaudio==2.11.0",
-    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.58/crispasr-0.8.58%2Bcuda-py3-none-win_amd64.whl#sha256=b1967de21cb3df99a4a63bf177805adef8d555baff8ee9e6c75200e2219a0212 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
-    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.58/crispasr-0.8.58%2Bcuda-py3-none-manylinux_2_35_x86_64.whl#sha256=f33ecf90d819f7a5ed58f11a7d2ebb4946a8befde26dd0158d026b5c9486a855 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "crispasr==0.8.58 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/crispasr-0.8.60%2Bcuda-py3-none-win_amd64.whl#sha256=5996a412afb0b06809992eff4b0198f1bc3baa9ff241c19f6fb10b72dd1d9c4d ; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/crispasr-0.8.60%2Bcuda-py3-none-manylinux_2_35_x86_64.whl#sha256=8ac3d37c928c786b0705bd312ca61c2c23d8ca02c1a416beae9d3f126100d0f2 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "crispasr==0.8.60 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
 vulkan = [
     "torch==2.11.0",
     "torchaudio==2.11.0",
-    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.58/crispasr-0.8.58%2Bvulkan-py3-none-win_amd64.whl#sha256=cf22eb232dd3b7bcf7ef53fb57c11c3576f472d372371ffe347b5414b121a350 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "crispasr @ https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/crispasr-0.8.60%2Bvulkan-py3-none-win_amd64.whl#sha256=b7ba306ed7d0a75c3291c8b90166c4ef9ae09c8832e31c27b2c48fa09f703104 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
 cpu = [
     "torch==2.11.0",
     "torchaudio==2.11.0",
-    "crispasr==0.8.58 ; (sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'linux' and platform_machine == 'aarch64') or (sys_platform == 'darwin' and platform_machine == 'arm64')",
+    "crispasr==0.8.60 ; (sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform == 'linux' and platform_machine == 'x86_64') or (sys_platform == 'linux' and platform_machine == 'aarch64') or (sys_platform == 'darwin' and platform_machine == 'arm64')",
 ]
 
 # CLI audio processing features
