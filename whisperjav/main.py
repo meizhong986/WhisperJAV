@@ -903,7 +903,7 @@ def parse_arguments():
         # produced "invalid choice: 'french'" and exit 2. tests/test_translate_targets.py
         # pins the two lists together.
         choices=["english", "indonesian", "portuguese", "spanish", "chinese", "french",
-                 "italian", "thai", "korean"],
+                 "italian", "thai", "korean", "vietnamese"],
         default="english",
         help="Target language for translation (default: english)"
     )

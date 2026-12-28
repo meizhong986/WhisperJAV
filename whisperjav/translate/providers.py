@@ -382,4 +382,4 @@ SUPPORTED_SOURCES = {'japanese', 'korean', 'chinese', 'english'}
 # (Options.py:301-304), so a target costs nothing but the choice itself. Quality per language
 # is the model's, not WhisperJAV's.
 SUPPORTED_TARGETS = {'english', 'chinese', 'indonesian', 'portuguese', 'spanish', 'french',
-                     'italian', 'thai', 'korean'}
+                     'italian', 'thai', 'korean', 'vietnamese'}

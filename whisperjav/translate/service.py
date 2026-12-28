@@ -253,7 +253,7 @@ def translate_with_config(
     Args:
         input_path: Path to input SRT file
         provider: AI provider name ('deepseek', 'openrouter', 'gemini', 'claude', 'gpt')
-        target_lang: Target language ('english', 'chinese', 'indonesian', 'spanish')
+        target_lang: Target language (one of SUPPORTED_TARGETS, e.g. 'vietnamese')
         tone: Translation tone ('standard' or 'pornify')
         api_key: API key (or set via environment variable)
         model: Model override (uses provider default if not specified)
