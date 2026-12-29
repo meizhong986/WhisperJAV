@@ -33,6 +33,19 @@ PROVIDER_CONFIGS = {
         'env_var': 'OPENROUTER_API_KEY',
         'api_base': 'https://openrouter.ai/api/v1'
     },
+    'trustedrouter': {
+        'pysubtrans_name': 'Custom Server',  # Custom Server avoids Responses API misrouting (#178)
+        # The same default as the OpenRouter route. TrustedRouter's list says it does not reason unless asked.
+        'model': 'deepseek/deepseek-v4-flash',
+        'env_var': 'TRUSTEDROUTER_API_KEY',
+        'server_address': 'https://api.trustedrouter.com',
+        'endpoint': '/v1/chat/completions',
+        'supports_conversation': True,
+        'supports_system_messages': True,
+        'supports_streaming': True,
+        # Names the app, as the User-Agent of the key check does. Not sent when the user gives another endpoint.
+        'additional_headers': {'X-Title': 'WhisperJAV'},
+    },
     'gemini': {
         'pysubtrans_name': 'Gemini',
         # WP-002 (#291, #346): gemini-2.0-flash is shut down; Google's deprecations page (read 2026-10-06)
@@ -197,7 +210,7 @@ for _provider_key, _provider_config in PROVIDER_CONFIGS.items():
 PROVIDER_NAMES = {
     'deepseek': 'DeepSeek', 'openrouter': 'OpenRouter', 'gemini': 'Gemini', 'claude': 'Claude', 'gpt': 'GPT',
     'glm': 'GLM (Zhipu AI)', 'groq': 'Groq', 'ollama': 'Ollama', 'custom': 'Custom (OpenAI-compatible)',
-    'opencode': 'OpenCode',
+    'opencode': 'OpenCode', 'trustedrouter': 'TrustedRouter',
 }
 
 
@@ -207,10 +220,12 @@ PROVIDER_NAMES = {
 # Gemini 400 API_KEY_INVALID; Anthropic, Zhipu (GLM), Groq, DeepSeek and OpenAI 401. OpenRouter's models list is
 # public (200 for any key), so its key is checked at /key (401 for a made-up key). Groq's firewall answers Python's
 # default User-Agent with 403 "error code: 1010", so every check names WhisperJAV as its User-Agent.
+# TrustedRouter is checked at /key for the same reason as OpenRouter (401 for a made-up key on 2026-12-28).
 OPENAI_MODELS_URL = 'https://api.openai.com/v1/models'
 GEMINI_MODELS_URL = 'https://generativelanguage.googleapis.com/v1beta/models'
 ANTHROPIC_MODELS_URL = 'https://api.anthropic.com/v1/models'
 OPENROUTER_KEY_URL = 'https://openrouter.ai/api/v1/key'
+TRUSTEDROUTER_KEY_URL = 'https://api.trustedrouter.com/v1/key'
 ANTHROPIC_VERSION = '2023-06-01'
 
 
@@ -231,6 +246,8 @@ def key_check_request(provider: str, key: str):
         return ANTHROPIC_MODELS_URL, {'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION, **agent}
     if provider == 'openrouter':
         return OPENROUTER_KEY_URL, {'Authorization': f'Bearer {key}', **agent}
+    if provider == 'trustedrouter':
+        return TRUSTEDROUTER_KEY_URL, {'Authorization': f'Bearer {key}', **agent}
     config = PROVIDER_CONFIGS.get(provider) or {}
     base = config.get('api_base')
     if not base and config.get('server_address'):
@@ -253,6 +270,24 @@ def is_invalid_key_response(provider: str, status: int, body: str = '') -> bool:
     return provider == 'gemini' and status == 400 and ('API_KEY_INVALID' in body or 'API key not valid' in body)
 
 
+# The GUI has one key box for all providers, so a key can still be there after the provider was changed. TrustedRouter
+# keys have a prefix of their own, which tells them from every other provider's key before anything is sent.
+TRUSTEDROUTER_KEY_PREFIX = 'sk-tr-'
+
+
+def other_providers_key_line(provider: str, key: str):
+    """The error for a TrustedRouter key used with another provider or the reverse, or None. Custom servers and Ollama
+    take any key."""
+    if not key or provider in NO_MODEL_LIST:
+        return None
+    is_trustedrouter_key = key.strip().startswith(TRUSTEDROUTER_KEY_PREFIX)
+    if is_trustedrouter_key == (provider == 'trustedrouter'):
+        return None
+    if is_trustedrouter_key:
+        return f"This is a TrustedRouter API key, so it was not sent to {PROVIDER_NAMES.get(provider, provider)}."
+    return f"TrustedRouter API keys start with '{TRUSTEDROUTER_KEY_PREFIX}'. This key was not sent."
+
+
 # 1.10.3 (owner W624 A; scope record of 1.10.2, section 2): the translation model rule. WhisperJAV's fixed defaults
 # went stale three times (Gemini 2.0 Flash #291/#346, DeepSeek #325, Claude 3.5 Haiku). At the start of a translation
 # the chosen model is looked up in the provider's own list of models for the key; when it is missing, one line says so
@@ -260,6 +295,8 @@ def is_invalid_key_response(provider: str, status: int, body: str = '') -> bool:
 # read with the key only (no translation is sent); when it cannot be read (no network, a provider without a list),
 # nothing is said and the translation goes on as before. Ollama and custom servers are not looked up.
 OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models'
+# Public, so it is read without the key; text models only.
+TRUSTEDROUTER_MODELS_URL = 'https://api.trustedrouter.com/v1/models?output_modalities=text&view=compact'
 NO_MODEL_LIST = frozenset({'ollama', 'custom'})
 # Entries of a models list that are not chat models (OpenAI's and Groq's lists carry them too).
 _NOT_CHAT = ('embedding', 'embed', 'tts', 'whisper', 'dall-e', 'moderation', 'transcribe', 'realtime', 'image',
@@ -273,6 +310,8 @@ def models_list_request(provider: str, key: str):
         return None
     if provider == 'openrouter':
         return OPENROUTER_MODELS_URL, {'Authorization': f'Bearer {key}', 'User-Agent': _user_agent()}
+    if provider == 'trustedrouter':
+        return TRUSTEDROUTER_MODELS_URL, {'User-Agent': _user_agent()}
     url, headers = key_check_request(provider, key)
     if provider == 'gemini':
         url += '?pageSize=1000'
@@ -306,7 +345,7 @@ _LINES_SHOWN: set = set()
 def fetch_model_ids(provider: str, key: str, timeout: float = 10.0, cache: bool = True):
     """The chat models `provider` lists for `key`, or None when the list cannot be read. `cache=False` (the GUI's
     Test Connection) reads the list again."""
-    request = models_list_request(provider, key) if key or provider == 'openrouter' else None
+    request = models_list_request(provider, key) if key or provider in ('openrouter', 'trustedrouter') else None
     if request is None:
         return None
     import hashlib

@@ -316,6 +316,8 @@ def translate_with_config(
             provider_config['server_address'] = server_addr
             provider_config['endpoint'] = endpoint_path
             provider_config.pop('api_base', None)
+            if provider == 'trustedrouter':
+                provider_config.pop('additional_headers', None)  # X-Title is for TrustedRouter's own address
 
     # Load user settings
     settings = load_settings()
@@ -325,6 +327,12 @@ def translate_with_config(
         resolved_api_key = api_key or ''
     else:
         resolved_api_key = _resolve_api_key(provider_config, api_key)
+        # Not with --translate-endpoint: the key may be meant for the user's server.
+        if not endpoint:
+            from .providers import other_providers_key_line
+            _other_key = other_providers_key_line(provider, resolved_api_key)
+            if _other_key:
+                raise ConfigurationError(_other_key)
 
     # OpenCode (#529): the endpoint a key may use (subscription or pay-as-you-go) is known only with the key, so it
     # is found here, as translate/cli.py does for the AI SRT Translate tab. Not with --translate-endpoint.

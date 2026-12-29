@@ -1020,6 +1020,7 @@ window.WJ_I18N_ZH = {
   "TEN VAD",
   "Transformers",
   "Transformers (HF)",
+  "TrustedRouter",
   "Turbo",
   "VTT",
   "Whisper Large v2",
