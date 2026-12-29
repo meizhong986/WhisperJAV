@@ -8691,6 +8691,9 @@ const TranslatorManager = {
         // Claude and GPT slugs checked against openrouter.ai/api/v1/models.
         openrouter: ['deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4-pro', 'anthropic/claude-haiku-5.5',
                      'anthropic/claude-sonnet-5.5', 'openai/gpt-6-luna'],
+        // Names checked against api.trustedrouter.com/v1/models; Test Connection adds the whole list.
+        trustedrouter: ['deepseek/deepseek-v4-flash', 'deepseek/deepseek-v4-pro', 'anthropic/claude-haiku-5.5',
+                        'anthropic/claude-sonnet-5.5', 'openai/gpt-6-luna'],
         // The bare glm-4 names are gone from Zhipu's list. glm-4.7-flash is free.
         glm: ['glm-4.7-flash', 'glm-5.3-flash', 'glm-5.3'],
         // Groq shut down the Llama 3 and Mixtral models.

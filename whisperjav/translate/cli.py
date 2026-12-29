@@ -522,6 +522,8 @@ def main():
             provider_config['server_address'] = server_addr
             provider_config['endpoint'] = endpoint_path
             provider_config.pop('api_base', None)
+            if provider_name == 'trustedrouter':
+                provider_config.pop('additional_headers', None)  # X-Title is for TrustedRouter's own address
 
     # Get API key (not needed for custom/ollama providers)
     if provider_name in ('custom', 'ollama'):
@@ -532,6 +534,13 @@ def main():
         if not api_key:
             print(f"Error: API key not found. Set {env_var} or use --api-key", file=sys.stderr)
             sys.exit(1)
+        # Not with --endpoint: the key may be meant for the user's server.
+        if not (hasattr(args, 'endpoint') and args.endpoint):
+            from .providers import other_providers_key_line
+            _other_key = other_providers_key_line(provider_name, api_key)
+            if _other_key:
+                print(f"Error: {_other_key}", file=sys.stderr)
+                sys.exit(1)
 
     # Get model
     model = merged.get('model') or provider_config['model']

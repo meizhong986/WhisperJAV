@@ -14,6 +14,7 @@ WhisperJAV can translate Japanese subtitles to other languages using AI language
 | **Claude** | Cloud | Yes | High quality |
 | **GPT** | Cloud | Yes | Widely available |
 | **OpenRouter** | Cloud | Yes | Access to many models |
+| **TrustedRouter** | Cloud | Yes | Gateway to many models; key in `TRUSTEDROUTER_API_KEY` |
 | **GLM** | Cloud | Yes | Chinese-related tasks |
 | **Groq** | Cloud | Yes | Fast inference |
 | **OpenCode** | Cloud | Yes | Gateway to many models; one key (`OPENCODE_API_KEY`) for either OpenCode plan |

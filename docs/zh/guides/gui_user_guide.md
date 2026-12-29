@@ -326,6 +326,7 @@ WhisperJAV 接受扩展名为 .mp4、.mkv、.avi、.mov、.wmv、.flv、.webm、
 | **Claude** | Anthropic 的 API。高质量，成本较高。 |
 | **GPT** | OpenAI 的 API。广泛可用。 |
 | **OpenRouter** | 支持多种模型的元路由器。 |
+| **TrustedRouter** | 多模型网关。点击 **Test Connection** 后，其模型列表会加入模型菜单。 |
 | **GLM** | 智谱 AI。适合中文相关任务。 |
 | **Groq** | 快速推理云提供商。 |
 | **OpenCode** | OpenCode 多模型网关。套餐由密钥决定，WhisperJAV 自动选用对应地址。 |

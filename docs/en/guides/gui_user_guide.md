@@ -320,6 +320,7 @@ Providers are grouped into **Local LLM** and **Cloud AI** in the dropdown.
 | **Claude** | Anthropic's API. High quality, higher cost. |
 | **GPT** | OpenAI's API. Widely available. |
 | **OpenRouter** | Meta-router supporting many models. |
+| **TrustedRouter** | Gateway to many models. **Test Connection** adds its model list to the Model menu. |
 | **GLM** | Zhipu AI. Good for Chinese-related tasks. |
 | **Groq** | Fast inference cloud provider. |
 | **OpenCode** | OpenCode's gateway to many models. Your key decides the plan; WhisperJAV finds the matching address. |

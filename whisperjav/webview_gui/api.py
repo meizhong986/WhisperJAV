@@ -4644,7 +4644,12 @@ class WhisperJAVAPI:
             # Test with a minimal request at the provider's own models list (#465: Gemini, Claude, GLM and Groq
             # keys used to be checked at OpenAI's address). OpenCode is covered by the same path: its provider
             # entry names its own server, and key_check_request adds the routing header it requires.
-            from whisperjav.translate.providers import key_check_request, is_invalid_key_response
+            from whisperjav.translate.providers import (
+                is_invalid_key_response, key_check_request, other_providers_key_line,
+            )
+            other_key = other_providers_key_line(provider, key)
+            if other_key:
+                return {"success": False, "error": other_key}
             test_url, headers = key_check_request(provider, key)
             req = urllib.request.Request(test_url, headers={**headers, "Content-Type": "application/json"})
 
