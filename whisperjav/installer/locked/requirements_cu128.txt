@@ -421,7 +421,7 @@ psutil==7.2.2
     #   accelerate
     #   soynlp
     #   whisperjav
-pyarrow==25.0.1
+pyarrow==26.0.1
     # via datasets
 pyasn1==0.6.4
     # via pyasn1-modules
